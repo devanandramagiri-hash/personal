@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background rounded square -->
+  <rect width="512" height="512" rx="100" fill="#7c3aed"/>
+
+  <!-- Decorative circle ring -->
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#a78bfa" stroke-width="12" opacity="0.5"/>
+
+  <!-- Star shape (5-point) -->
+  <polygon
+    points="256,90 295,190 400,190 318,250 345,355 256,295 167,355 194,250 112,190 217,190"
+    fill="#fbbf24" stroke="#f59e0b" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- × symbol in the centre of the star -->
+  <text
+    x="256" y="282"
+    font-size="100"
+    font-family="Arial Black, sans-serif"
+    font-weight="900"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    fill="#7c3aed">×</text>
+</svg>

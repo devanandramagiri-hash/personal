@@ -1,0 +1,48 @@
+{
+  "name": "Math Magic! Multiplication Tables",
+  "short_name": "Math Magic",
+  "description": "Fun multiplication tables for kids aged 6–10. Study, flashcards, quiz and type-it modes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fdf4ff",
+  "theme_color": "#7c3aed",
+  "lang": "en",
+  "categories": ["education", "kids"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Quiz",
+      "short_name": "Quiz",
+      "description": "Start a multiplication quiz",
+      "url": "./?tab=quiz"
+    },
+    {
+      "name": "Flashcards",
+      "short_name": "Flashcards",
+      "description": "Practice with flashcards",
+      "url": "./?tab=flash"
+    }
+  ]
+}

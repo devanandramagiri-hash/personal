@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Math Magic!" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="description" content="Fun multiplication tables for kids aged 6–10. Study, flashcards, quiz and type-it modes." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>Math Magic! ✨ Multiplication Tables</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7c3aed;
+      --purple-light: #a78bfa;
+      --pink: #ec4899;
+      --orange: #f97316;
+      --yellow: #fbbf24;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --bg: #fdf4ff;
+      --card: #ffffff;
+      --radius: 20px;
+      --shadow: 0 8px 32px rgba(124,58,237,0.12);
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: #1e1b4b;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+      color: white;
+      text-align: center;
+      padding: 20px 16px 16px;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header p { font-size: 1rem; opacity: 0.9; margin-top: 4px; }
+
+    /* ===== SCORE BAR ===== */
+    .score-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      background: white;
+      padding: 10px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      flex-wrap: wrap;
+    }
+
+    .score-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .score-item .icon { font-size: 1.4rem; }
+    .score-item .val { color: var(--purple); }
+
+    /* ===== NAV TABS ===== */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 12px 20px;
+      border: 3px solid transparent;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      background: white;
+      color: #4b5563;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      min-height: 44px;
+    }
+
+    .tab-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+
+    .tab-btn.active-study   { background: var(--blue);   color: white; border-color: var(--blue); }
+    .tab-btn.active-flash   { background: var(--orange);  color: white; border-color: var(--orange); }
+    .tab-btn.active-quiz    { background: var(--green);   color: white; border-color: var(--green); }
+    .tab-btn.active-type    { background: var(--pink);    color: white; border-color: var(--pink); }
+    .tab-btn.active-results { background: var(--purple);  color: white; border-color: var(--purple); }
+
+    /* ===== SECTIONS ===== */
+    .section { display: none; padding: 20px 16px 40px; max-width: 900px; margin: 0 auto; }
+    .section.active { display: block; }
+
+    /* ===== SECTION HEADINGS ===== */
+    .section-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--purple);
+    }
+
+    /* ===== TABLE SELECTOR ===== */
+    .table-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .tbl-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 3px solid var(--purple-light);
+      background: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      color: var(--purple);
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .tbl-btn:hover, .tbl-btn.selected {
+      background: var(--purple);
+      color: white;
+      border-color: var(--purple);
+      transform: scale(1.15);
+    }
+
+    /* ===== STUDY TABLE GRID ===== */
+    .study-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .mult-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform .15s;
+      border-top: 5px solid var(--purple-light);
+    }
+
+    .mult-card:hover { transform: translateY(-4px); }
+
+    .mult-card .equation { font-size: 1.1rem; font-weight: 700; color: #374151; }
+    .mult-card .equals   { font-size: 0.85rem; color: #9ca3af; margin: 2px 0; }
+    .mult-card .answer   { font-size: 1.6rem; font-weight: 900; color: var(--purple); }
+
+    /* ===== ALL-TABLES VIEW ===== */
+    .all-tables-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .table-block {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-block h3 {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid;
+    }
+
+    .table-block .row { display: flex; justify-content: space-between; padding: 3px 4px; border-radius: 6px; font-size: 0.92rem; }
+    .table-block .row:nth-child(even) { background: rgba(0,0,0,0.04); }
+    .table-block .row .ans { font-weight: 800; }
+
+    /* Table colors */
+    .tcolor-1  { border-color: #ef4444; } .tcolor-1 h3 { color: #ef4444; }
+    .tcolor-2  { border-color: #f97316; } .tcolor-2 h3 { color: #f97316; }
+    .tcolor-3  { border-color: #eab308; } .tcolor-3 h3 { color: #eab308; }
+    .tcolor-4  { border-color: #22c55e; } .tcolor-4 h3 { color: #22c55e; }
+    .tcolor-5  { border-color: #3b82f6; } .tcolor-5 h3 { color: #3b82f6; }
+    .tcolor-6  { border-color: #8b5cf6; } .tcolor-6 h3 { color: #8b5cf6; }
+    .tcolor-7  { border-color: #ec4899; } .tcolor-7 h3 { color: #ec4899; }
+    .tcolor-8  { border-color: #14b8a6; } .tcolor-8 h3 { color: #14b8a6; }
+    .tcolor-9  { border-color: #f43f5e; } .tcolor-9 h3 { color: #f43f5e; }
+    .tcolor-10 { border-color: #6366f1; } .tcolor-10 h3 { color: #6366f1; }
+    .tcolor-11 { border-color: #0ea5e9; } .tcolor-11 h3 { color: #0ea5e9; }
+    .tcolor-12 { border-color: #d97706; } .tcolor-12 h3 { color: #d97706; }
+
+    /* ===== FLASHCARD ===== */
+    .flash-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .flash-controls label { font-weight: 700; font-size: 0.95rem; }
+
+    .flash-controls select {
+      padding: 10px 32px 10px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--orange);
+      font-size: 1.05rem; /* ≥16px prevents iOS auto-zoom */
+      font-weight: 700;
+      color: var(--orange);
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23f97316'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-color: white;
+    }
+
+    .flashcard-scene {
+      -webkit-perspective: 800px;
+      perspective: 800px;
+      width: 300px;
+      height: 210px;
+      margin: 0 auto 24px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .flashcard {
+      width: 100%; height: 100%;
+      position: relative;
+      -webkit-transform-style: preserve-3d;
+      transform-style: preserve-3d;
+      -webkit-transition: -webkit-transform 0.5s;
+      transition: transform 0.5s;
+    }
+
+    .flashcard.flipped {
+      -webkit-transform: rotateY(180deg);
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      width: 100%; height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 24px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-justify-content: center;
+      justify-content: center;
+      -webkit-align-items: center;
+      align-items: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--yellow) 100%);
+      color: white;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, var(--green) 0%, #34d399 100%);
+      color: white;
+      -webkit-transform: rotateY(180deg);
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face .problem { font-size: 2.4rem; font-weight: 900; }
+    .flashcard-face .hint    { font-size: 0.9rem; opacity: 0.85; margin-top: 8px; }
+
+    .flash-nav {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 50px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .5px;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      min-height: 44px;
+    }
+
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-orange { background: var(--orange); color: white; }
+    .btn-green  { background: var(--green);  color: white; }
+    .btn-purple { background: var(--purple); color: white; }
+    .btn-pink   { background: var(--pink);   color: white; }
+    .btn-blue   { background: var(--blue);   color: white; }
+    .btn-gray   { background: #e5e7eb; color: #374151; }
+
+    .flash-progress {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    /* ===== QUIZ ===== */
+    .quiz-setup, .quiz-active, .quiz-done { }
+
+    .quiz-setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+
+    @media(max-width: 480px) { .quiz-setup-grid { grid-template-columns: 1fr; } }
+
+    .setup-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-card label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+
+    .setup-card select, .setup-card input[type=range] {
+      width: 100%;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--purple-light);
+      font-size: 1.05rem; /* ≥16px prevents iOS auto-zoom */
+    }
+
+    .setup-card select {
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%237c3aed'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .range-val { text-align: center; font-weight: 800; color: var(--purple); font-size: 1.2rem; }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-meta { font-size: 1rem; font-weight: 700; color: #4b5563; }
+
+    .timer-bar-wrap {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--yellow));
+      border-radius: 99px;
+      transition: width 1s linear, background .5s;
+    }
+
+    .timer-bar.warn { background: linear-gradient(90deg, var(--orange), var(--red)); }
+
+    .question-box {
+      text-align: center;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .question-box .q-num { font-size: 0.9rem; opacity: 0.8; margin-bottom: 4px; }
+    .question-box .q-text { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 900; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .opt-btn {
+      padding: 22px 12px;
+      border-radius: var(--radius);
+      border: 3px solid #e5e7eb;
+      background: white;
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all .2s;
+      color: #1e1b4b;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      min-height: 70px;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--purple); color: var(--purple); transform: scale(1.04); }
+    .opt-btn.correct  { background: var(--green); color: white; border-color: var(--green); }
+    .opt-btn.wrong    { background: var(--red);   color: white; border-color: var(--red); }
+    .opt-btn:disabled { cursor: not-allowed; }
+
+    .feedback-msg {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      min-height: 40px;
+      margin-bottom: 8px;
+    }
+
+    .feedback-msg.correct { color: var(--green); }
+    .feedback-msg.wrong   { color: var(--red); }
+
+    /* ===== TYPE-IN ===== */
+    .type-box {
+      background: white;
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 420px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .type-problem {
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 900;
+      color: var(--pink);
+      margin-bottom: 20px;
+    }
+
+    .type-input {
+      width: 160px;
+      padding: 14px 10px;
+      font-size: 2rem;
+      font-weight: 900;
+      text-align: center;
+      border: 4px solid var(--pink);
+      border-radius: 16px;
+      color: var(--purple);
+      outline: none;
+      transition: border-color .2s;
+      -webkit-appearance: none;
+      appearance: none;
+      /* 16px minimum prevents iOS Safari auto-zoom on focus */
+    }
+
+    .type-input:focus { border-color: var(--purple); }
+
+    .type-input.correct { border-color: var(--green); background: #d1fae5; color: var(--green); }
+    .type-input.wrong   { border-color: var(--red);   background: #fee2e2; color: var(--red); }
+
+    /* ===== RESULTS ===== */
+    .results-summary {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .results-summary .big-score { font-size: 4rem; font-weight: 900; }
+    .results-summary .sub { font-size: 1.1rem; opacity: 0.9; margin-top: 6px; }
+
+    .stars { font-size: 2.4rem; letter-spacing: 4px; margin: 12px 0; }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .results-table th {
+      background: var(--purple);
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    .results-table td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; font-size: 0.95rem; }
+    .results-table tr:last-child td { border-bottom: none; }
+    .results-table tr:nth-child(even) td { background: #faf5ff; }
+    .results-table .r-correct { color: var(--green); font-weight: 700; }
+    .results-table .r-wrong   { color: var(--red);   font-weight: 700; }
+
+    /* ===== CONFETTI CANVAS ===== */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ===== BADGE / ACHIEVEMENT POPUP ===== */
+    .badge-popup {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      background: white;
+      border-radius: 24px;
+      padding: 32px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      z-index: 10000;
+      opacity: 0;
+      transition: all .4s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+
+    .badge-popup.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .badge-popup .badge-icon { font-size: 4rem; display: block; margin-bottom: 8px; }
+    .badge-popup h2 { font-size: 1.6rem; color: var(--purple); margin-bottom: 4px; }
+    .badge-popup p  { color: #6b7280; font-size: 1rem; }
+
+    /* ===== MISC UTILITIES ===== */
+    .center { text-align: center; }
+    .mt-16  { margin-top: 16px; }
+    .mt-8   { margin-top: 8px; }
+
+    .chip {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .chip-green  { background: #d1fae5; color: var(--green); }
+    .chip-red    { background: #fee2e2; color: var(--red); }
+    .chip-yellow { background: #fef9c3; color: #92400e; }
+
+    /* ===== NAME BAR ===== */
+    .name-bar {
+      background: #f5f3ff;
+      border-bottom: 2px solid #e9d5ff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .name-bar input[type=text] {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--purple-light);
+      font-size: 1rem;
+      width: 180px;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .name-bar input[type=text]:focus { border-color: var(--purple); }
+
+    .name-display {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .name-display strong { color: var(--purple); font-size: 1.05rem; }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--purple);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      text-decoration: underline;
+      padding: 4px 6px;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* ===== LEADERBOARD ===== */
+    .leaderboard-wrap { margin-bottom: 24px; }
+    .leaderboard-wrap h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--purple);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .filter-bar label { font-weight: 700; font-size: 0.9rem; }
+
+    .filter-bar select {
+      padding: 8px 28px 8px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--purple-light);
+      font-size: 0.95rem;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%237c3aed'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-color: white;
+      font-family: inherit;
+    }
+
+    .results-table td.ts       { font-size: 0.78rem; color: #9ca3af; white-space: nowrap; }
+    .results-table td.name-col { font-weight: 700; color: var(--purple); }
+    .results-table td.rank     { font-size: 1.2rem; text-align: center; }
+
+    /* ===== RESPONSIVE ===== */
+
+    /* iPad portrait (768px) */
+    @media(min-width: 768px) {
+      .section { max-width: 960px; padding: 24px 24px 60px; }
+      .flashcard-scene { width: 360px; height: 260px; }
+      .flashcard-face .problem { font-size: 3rem; }
+      .quiz-setup-grid { max-width: 640px; }
+      .options-grid { gap: 16px; }
+      .opt-btn { font-size: 1.7rem; padding: 26px 16px; min-height: 90px; }
+      .question-box { padding: 36px 24px; }
+      .type-box { max-width: 500px; padding: 32px; }
+      .type-input { width: 200px; }
+      .all-tables-grid { grid-template-columns: repeat(3, 1fr); }
+      .study-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .score-bar { font-size: 1.15rem; gap: 36px; padding: 14px 24px; }
+      .score-item .icon { font-size: 1.6rem; }
+      header h1 { font-size: 2.4rem; }
+      header p { font-size: 1.1rem; }
+      .tabs { gap: 12px; padding: 20px 24px 0; }
+      .tab-btn { font-size: 1.1rem; padding: 14px 24px; }
+    }
+
+    /* iPad landscape / large iPad (1024px+) */
+    @media(min-width: 1024px) {
+      .section { max-width: 1100px; }
+      .all-tables-grid { grid-template-columns: repeat(4, 1fr); }
+      .flashcard-scene { width: 400px; height: 280px; }
+    }
+
+    @media(max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr 1fr; }
+      .all-tables-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media(max-width: 360px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="badge-popup" id="badge-popup">
+  <span class="badge-icon" id="badge-icon">🏆</span>
+  <h2 id="badge-title">Amazing!</h2>
+  <p id="badge-desc">You got 10 in a row!</p>
+  <button class="btn btn-purple mt-16" onclick="closeBadge()">Keep Going!</button>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <h1>✨ Math Magic! ✨</h1>
+  <p>Learn Multiplication Tables the Fun Way!</p>
+</header>
+
+<!-- ===== SCORE BAR ===== -->
+<div class="score-bar">
+  <div class="score-item"><span class="icon">⭐</span><span>Stars: <span class="val" id="stars-count">0</span></span></div>
+  <div class="score-item"><span class="icon">🔥</span><span>Streak: <span class="val" id="streak-count">0</span></span></div>
+  <div class="score-item"><span class="icon">🏅</span><span>Best: <span class="val" id="best-count">0</span></span></div>
+</div>
+
+<!-- ===== NAME BAR ===== -->
+<div class="name-bar" id="name-bar">
+  <div class="name-display" id="name-display">
+    <span>Playing as:</span>
+    <strong id="name-shown">—</strong>
+    <button class="btn-link" onclick="changeName()">✏️ Change</button>
+  </div>
+  <div id="name-input-wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <span>👤 Who's playing?</span>
+    <input type="text" id="player-name-input" placeholder="Enter your name" maxlength="20"
+           onkeydown="if(event.key==='Enter') setPlayerName()" />
+    <button class="btn btn-purple" onclick="setPlayerName()" style="padding:8px 18px;min-height:36px;">Set Name</button>
+  </div>
+</div>
+
+<!-- ===== TAB NAV ===== -->
+<nav class="tabs">
+  <button class="tab-btn active-study" onclick="showTab('study')"  id="tab-study">📖 Study</button>
+  <button class="tab-btn"              onclick="showTab('flash')"  id="tab-flash">🃏 Flashcards</button>
+  <button class="tab-btn"              onclick="showTab('quiz')"   id="tab-quiz">🎯 Quiz</button>
+  <button class="tab-btn"              onclick="showTab('type')"   id="tab-type">⌨️ Type It</button>
+  <button class="tab-btn"              onclick="showTab('results')" id="tab-results">📊 Results</button>
+</nav>
+
+<!-- ================================================================
+     SECTION: STUDY
+================================================================ -->
+<section class="section active" id="section-study">
+  <h2 class="section-title">📖 Study the Tables</h2>
+
+  <div class="table-selector" id="study-selector">
+    <button class="tbl-btn selected" onclick="selectStudyTable(this, 0)">All</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 1)">1</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 2)">2</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 3)">3</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 4)">4</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 5)">5</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 6)">6</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 7)">7</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 8)">8</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 9)">9</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 10)">10</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 11)">11</button>
+    <button class="tbl-btn" onclick="selectStudyTable(this, 12)">12</button>
+  </div>
+
+  <div id="study-content"></div>
+</section>
+
+<!-- ================================================================
+     SECTION: FLASHCARDS
+================================================================ -->
+<section class="section" id="section-flash">
+  <h2 class="section-title">🃏 Flashcards</h2>
+
+  <div class="flash-controls">
+    <label>Table:
+      <select id="flash-table-select" onchange="initFlash()">
+        <option value="0">All Tables</option>
+        <option value="1">× 1</option><option value="2">× 2</option>
+        <option value="3">× 3</option><option value="4">× 4</option>
+        <option value="5">× 5</option><option value="6">× 6</option>
+        <option value="7">× 7</option><option value="8">× 8</option>
+        <option value="9">× 9</option><option value="10">× 10</option>
+        <option value="11">× 11</option><option value="12">× 12</option>
+      </select>
+    </label>
+    <label>Up to:
+      <select id="flash-upto-select" onchange="initFlash()">
+        <option value="10">×10</option>
+        <option value="12" selected>×12</option>
+      </select>
+    </label>
+    <button class="btn btn-orange" onclick="shuffleFlash()">🔀 Shuffle</button>
+  </div>
+
+  <div class="flashcard-scene" onclick="flipCard()" ontouchstart="flipCard(); return false;">
+    <div class="flashcard" id="flashcard">
+      <div class="flashcard-face flashcard-front">
+        <div class="problem" id="flash-problem">?</div>
+        <div class="hint">Tap to flip!</div>
+      </div>
+      <div class="flashcard-face flashcard-back">
+        <div class="problem" id="flash-answer">?</div>
+        <div class="hint">Tap again to continue</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flash-progress" id="flash-progress">Card 1 of 1</div>
+
+  <div class="flash-nav mt-16">
+    <button class="btn btn-gray"   onclick="flashPrev()">⬅ Prev</button>
+    <button class="btn btn-orange" onclick="flashNext()">Next ➡</button>
+  </div>
+</section>
+
+<!-- ================================================================
+     SECTION: QUIZ (Multiple Choice)
+================================================================ -->
+<section class="section" id="section-quiz">
+  <h2 class="section-title">🎯 Quiz Time!</h2>
+
+  <!-- SETUP -->
+  <div id="quiz-setup">
+    <div class="quiz-setup-grid">
+      <div class="setup-card">
+        <label>Which Table?</label>
+        <select id="q-table-sel">
+          <option value="0">All Tables</option>
+          <option value="1">× 1</option><option value="2">× 2</option>
+          <option value="3">× 3</option><option value="4">× 4</option>
+          <option value="5">× 5</option><option value="6">× 6</option>
+          <option value="7">× 7</option><option value="8">× 8</option>
+          <option value="9">× 9</option><option value="10">× 10</option>
+          <option value="11">× 11</option><option value="12">× 12</option>
+        </select>
+      </div>
+      <div class="setup-card">
+        <label>Difficulty</label>
+        <select id="q-diff-sel">
+          <option value="easy">Easy (×1–5)</option>
+          <option value="medium" selected>Medium (×1–10)</option>
+          <option value="hard">Hard (×1–12)</option>
+        </select>
+      </div>
+      <div class="setup-card">
+        <label>Questions: <span class="range-val" id="q-num-val">10</span></label>
+        <input type="range" min="5" max="20" value="10" id="q-num-range"
+               oninput="document.getElementById('q-num-val').textContent=this.value" />
+      </div>
+      <div class="setup-card">
+        <label>Timer per Q (sec): <span class="range-val" id="q-time-val">15</span></label>
+        <input type="range" min="5" max="30" value="15" id="q-time-range"
+               oninput="document.getElementById('q-time-val').textContent=this.value" />
+      </div>
+    </div>
+    <div class="center">
+      <button class="btn btn-green" onclick="startQuiz()">🚀 Start Quiz!</button>
+    </div>
+  </div>
+
+  <!-- ACTIVE QUIZ -->
+  <div id="quiz-active" style="display:none;">
+    <div class="quiz-header">
+      <span class="quiz-meta" id="q-progress">Q 1 / 10</span>
+      <span class="quiz-meta" id="q-score-live">Score: 0</span>
+      <span class="quiz-meta" id="q-timer-txt">⏱ 15s</span>
+    </div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+    <div class="question-box">
+      <div class="q-num" id="q-num-label">Question 1</div>
+      <div class="q-text" id="q-text">?</div>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-msg" id="q-feedback"></div>
+  </div>
+
+  <!-- QUIZ DONE -->
+  <div id="quiz-done" style="display:none;">
+    <div class="results-summary">
+      <div class="stars" id="done-stars">⭐⭐⭐</div>
+      <div class="big-score" id="done-score">0/10</div>
+      <div class="sub" id="done-sub">Great job!</div>
+    </div>
+    <div class="center mt-16">
+      <button class="btn btn-green"  onclick="startQuiz()">🔄 Play Again</button>
+      <button class="btn btn-purple mt-8" onclick="showTab('results')" style="margin-left:10px">📊 See Results</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SECTION: TYPE-IT
+================================================================ -->
+<section class="section" id="section-type">
+  <h2 class="section-title">⌨️ Type the Answer!</h2>
+
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <label style="font-weight:700;">Table:
+      <select id="type-table-sel" onchange="initType()">
+        <option value="0">All Tables</option>
+        <option value="1">× 1</option><option value="2">× 2</option>
+        <option value="3">× 3</option><option value="4">× 4</option>
+        <option value="5">× 5</option><option value="6">× 6</option>
+        <option value="7">× 7</option><option value="8">× 8</option>
+        <option value="9">× 9</option><option value="10">× 10</option>
+        <option value="11">× 11</option><option value="12">× 12</option>
+      </select>
+    </label>
+    <button class="btn btn-pink" onclick="initType()">🔀 New Set</button>
+  </div>
+
+  <div class="type-box">
+    <div class="type-problem" id="type-problem">? × ? = ?</div>
+    <input type="number" class="type-input" id="type-input"
+           placeholder="?" min="0" max="999"
+           onkeydown="if(event.key==='Enter') checkType()" />
+    <div class="mt-16" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-pink"   onclick="checkType()">✅ Check</button>
+      <button class="btn btn-gray"   onclick="skipType()">⏭ Skip</button>
+    </div>
+    <div class="feedback-msg mt-8" id="type-feedback"></div>
+    <div style="margin-top:12px;font-size:0.9rem;color:#6b7280;" id="type-progress"></div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SECTION: RESULTS
+================================================================ -->
+<section class="section" id="section-results">
+  <h2 class="section-title">📊 Results & Leaderboard</h2>
+
+  <!-- Overall summary card -->
+  <div class="results-summary">
+    <div class="stars" id="res-stars">⭐⭐⭐</div>
+    <div class="big-score" id="res-score">—</div>
+    <div class="sub" id="res-sub">Complete a quiz to see results here!</div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="leaderboard-wrap" id="leaderboard-wrap"></div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <label>Filter by student:
+      <select id="student-filter" onchange="renderResults()">
+        <option value="">All Students</option>
+      </select>
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-blue" onclick="downloadCSV()"
+              style="padding:8px 16px;min-height:36px;font-size:0.9rem;">⬇ Export CSV</button>
+      <button class="btn btn-gray" onclick="clearResults()"
+              style="padding:8px 16px;min-height:36px;font-size:0.9rem;">🗑 Clear All</button>
+    </div>
+  </div>
+
+  <!-- Full log table -->
+  <div id="results-log-wrap">
+    <p class="center" style="color:#9ca3af;">No activity yet. Go to Quiz or Type-It!</p>
+  </div>
+</section>
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+/* ================================================================
+   STATE
+================================================================ */
+const STORAGE_KEY = 'mathMagicResults';
+const NAME_KEY    = 'mathMagicPlayerName';
+
+const state = {
+  stars: 0,
+  streak: 0,
+  best: 0,
+  playerName: '',
+  results: [],   // { id, name, mode, question, answer, correct, userAnswer, ts }
+  flash: { cards: [], idx: 0, flipped: false },
+  quiz: { questions: [], idx: 0, score: 0, settings: {}, timer: null, timeLeft: 0 },
+  type: { cards: [], idx: 0 },
+};
+
+/* ================================================================
+   HELPERS
+================================================================ */
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rand(0, i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildCards(table, upto) {
+  const cards = [];
+  const tables = table === 0 ? [1,2,3,4,5,6,7,8,9,10,11,12] : [table];
+  tables.forEach(t => {
+    for (let i = 1; i <= upto; i++) {
+      cards.push({ a: t, b: i, ans: t * i });
+    }
+  });
+  return cards;
+}
+
+/* ================================================================
+   STORAGE
+================================================================ */
+function saveResults() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.results)); } catch(e) {}
+}
+
+function loadResults() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state.results = JSON.parse(saved);
+  } catch(e) { state.results = []; }
+}
+
+function pushResult(record) {
+  record.id   = Date.now() + Math.random();
+  record.name = state.playerName || 'Anonymous';
+  record.ts   = new Date().toISOString();
+  state.results.push(record);
+  saveResults();
+}
+
+/* ================================================================
+   PLAYER NAME
+================================================================ */
+function setPlayerName() {
+  const input = document.getElementById('player-name-input');
+  const name  = input.value.trim();
+  if (!name) { input.focus(); return; }
+  state.playerName = name;
+  try { localStorage.setItem(NAME_KEY, name); } catch(e) {}
+  showNameDisplay();
+}
+
+function loadPlayerName() {
+  try {
+    const saved = localStorage.getItem(NAME_KEY);
+    if (saved) { state.playerName = saved; showNameDisplay(); }
+  } catch(e) {}
+}
+
+function showNameDisplay() {
+  document.getElementById('name-display').style.display     = 'flex';
+  document.getElementById('name-input-wrap').style.display  = 'none';
+  document.getElementById('name-shown').textContent         = state.playerName;
+}
+
+function changeName() {
+  document.getElementById('name-display').style.display     = 'none';
+  document.getElementById('name-input-wrap').style.display  = 'flex';
+  document.getElementById('player-name-input').value        = state.playerName;
+  document.getElementById('player-name-input').focus();
+}
+
+/* ================================================================
+   SCORE / STREAK
+================================================================ */
+function addStar(n = 1) {
+  state.stars += n;
+  document.getElementById('stars-count').textContent = state.stars;
+}
+
+function updateStreak(correct) {
+  if (correct) {
+    state.streak++;
+    if (state.streak > state.best) {
+      state.best = state.streak;
+      document.getElementById('best-count').textContent = state.best;
+    }
+    if (state.streak === 5)  showBadge('🔥', 'On Fire!', '5 correct in a row!');
+    if (state.streak === 10) showBadge('🏆', 'Champion!', '10 correct in a row!');
+    if (state.streak === 20) showBadge('🌟', 'Math Wizard!', '20 correct in a row!');
+  } else {
+    state.streak = 0;
+  }
+  document.getElementById('streak-count').textContent = state.streak;
+}
+
+/* ================================================================
+   TABS
+================================================================ */
+const TABS = ['study', 'flash', 'quiz', 'type', 'results'];
+
+function showTab(name) {
+  TABS.forEach(t => {
+    document.getElementById('section-' + t).classList.toggle('active', t === name);
+    const btn = document.getElementById('tab-' + t);
+    btn.className = 'tab-btn' + (t === name ? ' active-' + t : '');
+  });
+  if (name === 'results') renderResults();
+}
+
+/* ================================================================
+   STUDY
+================================================================ */
+let currentStudyTable = 0;
+
+function selectStudyTable(btn, table) {
+  document.querySelectorAll('#study-selector .tbl-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  currentStudyTable = table;
+  renderStudy();
+}
+
+const TABLE_COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f43f5e','#6366f1','#0ea5e9','#d97706'];
+
+function renderStudy() {
+  const el = document.getElementById('study-content');
+  if (currentStudyTable === 0) {
+    // All tables
+    el.innerHTML = '<div class="all-tables-grid">' +
+      Array.from({length:12}, (_,i) => i+1).map(t => `
+        <div class="table-block tcolor-${t}">
+          <h3>${t}× Table</h3>
+          ${Array.from({length:12}, (_,j) => j+1).map(j => `
+            <div class="row">
+              <span>${t} × ${j}</span>
+              <span class="ans">${t * j}</span>
+            </div>`).join('')}
+        </div>`).join('') +
+      '</div>';
+  } else {
+    const t = currentStudyTable;
+    const color = TABLE_COLORS[t - 1];
+    el.innerHTML = `
+      <h3 style="text-align:center;font-size:1.3rem;color:${color};margin-bottom:12px;">${t} Times Table</h3>
+      <div class="study-grid">
+        ${Array.from({length:12}, (_,j) => j+1).map(j => `
+          <div class="mult-card" style="border-top-color:${color}">
+            <div class="equation">${t} × ${j}</div>
+            <div class="equals">= </div>
+            <div class="answer" style="color:${color}">${t * j}</div>
+          </div>`).join('')}
+      </div>`;
+  }
+}
+
+/* ================================================================
+   FLASHCARDS
+================================================================ */
+function initFlash() {
+  const table = parseInt(document.getElementById('flash-table-select').value);
+  const upto  = parseInt(document.getElementById('flash-upto-select').value);
+  state.flash.cards = shuffle(buildCards(table, upto));
+  state.flash.idx = 0;
+  state.flash.flipped = false;
+  showFlashCard();
+}
+
+function showFlashCard() {
+  const fc = state.flash;
+  const card = fc.cards[fc.idx];
+  document.getElementById('flash-problem').textContent = `${card.a} × ${card.b} = ?`;
+  document.getElementById('flash-answer').textContent  = `${card.a} × ${card.b} = ${card.ans}`;
+  document.getElementById('flash-progress').textContent = `Card ${fc.idx + 1} of ${fc.cards.length}`;
+  const el = document.getElementById('flashcard');
+  el.classList.remove('flipped');
+  fc.flipped = false;
+}
+
+function flipCard() {
+  const el = document.getElementById('flashcard');
+  state.flash.flipped = !state.flash.flipped;
+  el.classList.toggle('flipped', state.flash.flipped);
+  if (state.flash.flipped) { addStar(1); updateStreak(true); }
+}
+
+function flashNext() {
+  const fc = state.flash;
+  if (fc.idx < fc.cards.length - 1) { fc.idx++; showFlashCard(); }
+  else { showBadge('🎉', 'All Done!', 'You finished all the flashcards!'); initFlash(); }
+}
+
+function flashPrev() {
+  const fc = state.flash;
+  if (fc.idx > 0) { fc.idx--; showFlashCard(); }
+}
+
+function shuffleFlash() { initFlash(); }
+
+/* ================================================================
+   QUIZ
+================================================================ */
+function startQuiz() {
+  const table = parseInt(document.getElementById('q-table-sel').value);
+  const diff  = document.getElementById('q-diff-sel').value;
+  const num   = parseInt(document.getElementById('q-num-range').value);
+  const time  = parseInt(document.getElementById('q-time-range').value);
+
+  const upto = diff === 'easy' ? 5 : diff === 'medium' ? 10 : 12;
+  const pool = shuffle(buildCards(table, upto));
+  const questions = pool.slice(0, Math.min(num, pool.length));
+
+  state.quiz = { questions, idx: 0, score: 0, settings: { time, num }, timer: null, timeLeft: time };
+
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-done').style.display  = 'none';
+  document.getElementById('quiz-active').style.display = 'block';
+
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  const q = state.quiz;
+  if (q.idx >= q.questions.length) { endQuiz(); return; }
+
+  const card = q.questions[q.idx];
+  document.getElementById('q-num-label').textContent = `Question ${q.idx + 1}`;
+  document.getElementById('q-progress').textContent  = `Q ${q.idx+1} / ${q.questions.length}`;
+  document.getElementById('q-score-live').textContent = `Score: ${q.score}`;
+  document.getElementById('q-text').textContent      = `${card.a} × ${card.b} = ?`;
+  document.getElementById('q-feedback').textContent  = '';
+  document.getElementById('q-feedback').className   = 'feedback-msg';
+
+  // Generate 4 options
+  const correct = card.ans;
+  const wrong = new Set();
+  while (wrong.size < 3) {
+    const off = rand(-5, 5);
+    const w = correct + off;
+    if (w !== correct && w > 0) wrong.add(w);
+  }
+  const opts = shuffle([correct, ...wrong]);
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = opts.map(o => `
+    <button class="opt-btn" onclick="selectAnswer(this, ${o}, ${correct})">${o}</button>`).join('');
+
+  startTimer();
+}
+
+function startTimer() {
+  clearTimeout(state.quiz.timer);
+  const maxTime = state.quiz.settings.time;
+  state.quiz.timeLeft = maxTime;
+
+  const bar = document.getElementById('timer-bar');
+  const txt = document.getElementById('q-timer-txt');
+  bar.style.width = '100%';
+  bar.classList.remove('warn');
+
+  function tick() {
+    state.quiz.timeLeft--;
+    const pct = (state.quiz.timeLeft / maxTime) * 100;
+    bar.style.width = pct + '%';
+    txt.textContent = `⏱ ${state.quiz.timeLeft}s`;
+    if (pct < 30) bar.classList.add('warn');
+
+    if (state.quiz.timeLeft <= 0) {
+      disableOptions();
+      document.getElementById('q-feedback').textContent = '⏰ Time\'s up!';
+      document.getElementById('q-feedback').className = 'feedback-msg wrong';
+      updateStreak(false);
+      const tCard = state.quiz.questions[state.quiz.idx];
+      pushResult({ mode:'quiz', question: getQText(), answer: tCard.ans, correct: false, userAnswer: '⏰' });
+      state.quiz.timer = setTimeout(() => { state.quiz.idx++; showQuizQuestion(); }, 1200);
+      return;
+    }
+    state.quiz.timer = setTimeout(tick, 1000);
+  }
+  state.quiz.timer = setTimeout(tick, 1000);
+}
+
+function getQText() {
+  const c = state.quiz.questions[state.quiz.idx];
+  return `${c.a} × ${c.b}`;
+}
+
+function selectAnswer(btn, chosen, correct) {
+  clearTimeout(state.quiz.timer);
+  disableOptions();
+
+  const isCorrect = chosen === correct;
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  if (!isCorrect) {
+    document.querySelectorAll('.opt-btn').forEach(b => {
+      if (parseInt(b.textContent) === correct) b.classList.add('correct');
+    });
+  }
+
+  const fb = document.getElementById('q-feedback');
+  if (isCorrect) {
+    state.quiz.score++;
+    addStar(2);
+    updateStreak(true);
+    fb.textContent = ['Great job! 🎉', 'Correct! 🌟', 'Awesome! 💪', 'You got it! ✨'][rand(0,3)];
+    fb.className = 'feedback-msg correct';
+    if (state.quiz.score % 5 === 0 && state.quiz.score > 0) launchConfetti(30);
+  } else {
+    updateStreak(false);
+    fb.textContent = `The answer is ${correct}. Try to remember! 💡`;
+    fb.className = 'feedback-msg wrong';
+  }
+
+  const card = state.quiz.questions[state.quiz.idx];
+  pushResult({ mode:'quiz', question: `${card.a} × ${card.b}`, answer: card.ans, correct: isCorrect, userAnswer: chosen });
+
+  document.getElementById('q-score-live').textContent = `Score: ${state.quiz.score}`;
+  state.quiz.timer = setTimeout(() => { state.quiz.idx++; showQuizQuestion(); }, 1400);
+}
+
+function disableOptions() {
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+}
+
+function endQuiz() {
+  clearTimeout(state.quiz.timer);
+  document.getElementById('quiz-active').style.display = 'none';
+  document.getElementById('quiz-done').style.display   = 'block';
+
+  const total = state.quiz.questions.length;
+  const score = state.quiz.score;
+  const pct   = score / total;
+
+  document.getElementById('done-score').textContent = `${score} / ${total}`;
+  const stars = pct >= 0.9 ? '⭐⭐⭐' : pct >= 0.6 ? '⭐⭐' : '⭐';
+  document.getElementById('done-stars').textContent = stars;
+
+  const msgs = {
+    high: ['Incredible! You\'re a Math Wizard! 🧙', 'Outstanding! 🌟', 'Perfect! Keep it up! 🏆'],
+    mid:  ['Good job! Practice makes perfect! 💪', 'Nice try! You\'re getting better! 🎯'],
+    low:  ['Keep studying! You\'ll get there! 📚', 'Practice more and you\'ll be great! 🌈'],
+  };
+  const pool = pct >= 0.9 ? msgs.high : pct >= 0.6 ? msgs.mid : msgs.low;
+  document.getElementById('done-sub').textContent = pool[rand(0, pool.length-1)];
+
+  if (pct >= 0.9) launchConfetti(80);
+}
+
+/* ================================================================
+   TYPE-IT
+================================================================ */
+function initType() {
+  const table = parseInt(document.getElementById('type-table-sel').value);
+  state.type.cards = shuffle(buildCards(table, 12));
+  state.type.idx = 0;
+  showTypeCard();
+}
+
+function showTypeCard() {
+  const t = state.type;
+  const card = t.cards[t.idx];
+  document.getElementById('type-problem').textContent = `${card.a} × ${card.b} = ?`;
+  document.getElementById('type-input').value = '';
+  document.getElementById('type-input').className = 'type-input';
+  document.getElementById('type-feedback').textContent = '';
+  document.getElementById('type-feedback').className = 'feedback-msg';
+  document.getElementById('type-progress').textContent = `${t.idx + 1} of ${t.cards.length}`;
+  document.getElementById('type-input').focus();
+}
+
+function checkType() {
+  const t = state.type;
+  const card = t.cards[t.idx];
+  const val = parseInt(document.getElementById('type-input').value);
+  const inp = document.getElementById('type-input');
+  const fb  = document.getElementById('type-feedback');
+
+  if (isNaN(val)) { fb.textContent = 'Please type a number!'; fb.className = 'feedback-msg wrong'; return; }
+
+  const correct = val === card.ans;
+  inp.classList.add(correct ? 'correct' : 'wrong');
+
+  if (correct) {
+    addStar(2);
+    updateStreak(true);
+    fb.textContent = ['Correct! 🎉', 'Well done! ✨', 'Amazing! 🌟'][rand(0,2)];
+    fb.className = 'feedback-msg correct';
+  } else {
+    updateStreak(false);
+    fb.textContent = `Not quite! ${card.a} × ${card.b} = ${card.ans} 💡`;
+    fb.className = 'feedback-msg wrong';
+  }
+
+  pushResult({ mode:'type', question: `${card.a} × ${card.b}`, answer: card.ans, correct, userAnswer: val });
+
+  setTimeout(() => {
+    t.idx++;
+    if (t.idx >= t.cards.length) {
+      showBadge('🎊', 'Set Complete!', 'You finished all the cards!');
+      initType();
+    } else {
+      showTypeCard();
+    }
+  }, 1200);
+}
+
+function skipType() {
+  const t = state.type;
+  const card = t.cards[t.idx];
+  pushResult({ mode:'type', question: `${card.a} × ${card.b}`, answer: card.ans, correct: false, userAnswer: 'skipped' });
+  t.idx++;
+  if (t.idx >= t.cards.length) initType();
+  else showTypeCard();
+}
+
+/* ================================================================
+   RESULTS PAGE
+================================================================ */
+function renderResults() {
+  const r = state.results;
+  const filterEl = document.getElementById('student-filter');
+  const filterName = filterEl ? filterEl.value : '';
+
+  /* ── Rebuild student filter dropdown ── */
+  const names = [...new Set(r.map(x => x.name || 'Anonymous'))].sort();
+  if (filterEl) {
+    const prev = filterEl.value;
+    filterEl.innerHTML = '<option value="">All Students</option>' +
+      names.map(n => `<option value="${n}" ${n===prev?'selected':''}>${n}</option>`).join('');
+  }
+
+  if (r.length === 0) {
+    document.getElementById('leaderboard-wrap').innerHTML = '';
+    document.getElementById('results-log-wrap').innerHTML =
+      '<p class="center" style="color:#9ca3af;">No activity yet. Try Quiz or Type-It!</p>';
+    document.getElementById('res-score').textContent = '—';
+    document.getElementById('res-sub').textContent   = 'Complete a quiz to see results here!';
+    document.getElementById('res-stars').textContent = '⭐⭐⭐';
+    return;
+  }
+
+  /* ── Overall summary (across all students / filtered) ── */
+  const view    = filterName ? r.filter(x => (x.name||'Anonymous') === filterName) : r;
+  const correct = view.filter(x => x.correct).length;
+  const total   = view.length;
+  const pct     = Math.round((correct / total) * 100);
+
+  document.getElementById('res-score').textContent = `${correct} / ${total} (${pct}%)`;
+  document.getElementById('res-stars').textContent = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+  document.getElementById('res-sub').textContent   =
+    filterName
+      ? `${filterName} answered ${total} question${total>1?'s':''}!`
+      : `${names.length} student${names.length>1?'s':''} · ${total} answers total`;
+
+  /* ── Leaderboard (per student) ── */
+  const byName = {};
+  r.forEach(x => {
+    const n = x.name || 'Anonymous';
+    if (!byName[n]) byName[n] = { correct: 0, total: 0 };
+    byName[n].total++;
+    if (x.correct) byName[n].correct++;
+  });
+
+  const sorted = Object.entries(byName)
+    .map(([n, s]) => ({ name: n, ...s, pct: Math.round(s.correct / s.total * 100) }))
+    .sort((a, b) => b.pct - a.pct || b.correct - a.correct);
+
+  const medals = ['🥇','🥈','🥉'];
+  const lbRows = sorted.map((s, i) => `
+    <tr>
+      <td class="rank">${medals[i] || (i+1)}</td>
+      <td class="name-col">${s.name}</td>
+      <td class="r-correct" style="text-align:center">${s.correct}</td>
+      <td style="text-align:center">${s.total}</td>
+      <td style="text-align:center">
+        <span class="chip ${s.pct>=80?'chip-green':s.pct>=50?'chip-yellow':'chip-red'}">${s.pct}%</span>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('leaderboard-wrap').innerHTML = `
+    <h3>🏆 Student Leaderboard</h3>
+    <table class="results-table">
+      <thead>
+        <tr><th>#</th><th>Student</th><th>✅ Correct</th><th>Total</th><th>Score</th></tr>
+      </thead>
+      <tbody>${lbRows}</tbody>
+    </table>`;
+
+  /* ── Full activity log ── */
+  const logRows = [...view].reverse().slice(0, 100).map(x => {
+    const d = x.ts ? new Date(x.ts) : null;
+    const dateStr = d
+      ? `${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
+      : '—';
+    return `<tr>
+      <td class="name-col">${x.name || 'Anonymous'}</td>
+      <td><span class="chip ${x.mode==='quiz'?'chip-yellow':'chip-green'}">${x.mode}</span></td>
+      <td>${x.question}</td>
+      <td>${x.answer ?? '—'}</td>
+      <td>${x.userAnswer}</td>
+      <td class="${x.correct ? 'r-correct' : 'r-wrong'}">${x.correct ? '✅' : '❌'}</td>
+      <td class="ts">${dateStr}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('results-log-wrap').innerHTML = `
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Student</th><th>Mode</th><th>Question</th>
+          <th>Answer</th><th>Your Answer</th><th>Result</th><th>Time</th>
+        </tr>
+      </thead>
+      <tbody>${logRows}</tbody>
+    </table>`;
+}
+
+function clearResults() {
+  if (!confirm('Clear ALL results for all students? This cannot be undone.')) return;
+  state.results = [];
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  renderResults();
+}
+
+function downloadCSV() {
+  if (state.results.length === 0) { alert('No results to export yet!'); return; }
+  const header = ['Student','Mode','Question','Answer','Your Answer','Correct','Date'];
+  const rows   = state.results.map(x => {
+    const d = x.ts ? new Date(x.ts).toLocaleString() : '';
+    return [
+      `"${(x.name||'Anonymous').replace(/"/g,'""')}"`,
+      x.mode,
+      `"${x.question}"`,
+      x.answer ?? '',
+      `"${x.userAnswer}"`,
+      x.correct ? 'YES' : 'NO',
+      `"${d}"`
+    ].join(',');
+  });
+  const csv  = [header.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `math-magic-results-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ================================================================
+   BADGE POPUP
+================================================================ */
+function showBadge(icon, title, desc) {
+  document.getElementById('badge-icon').textContent  = icon;
+  document.getElementById('badge-title').textContent = title;
+  document.getElementById('badge-desc').textContent  = desc;
+  document.getElementById('badge-popup').classList.add('show');
+  setTimeout(closeBadge, 4000);
+}
+
+function closeBadge() {
+  document.getElementById('badge-popup').classList.remove('show');
+}
+
+/* ================================================================
+   CONFETTI
+================================================================ */
+function launchConfetti(count = 60) {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1; // Retina/high-DPI iPad support
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width  = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width  = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.scale(dpr, dpr);
+
+  const colors = ['#7c3aed','#ec4899','#f97316','#fbbf24','#10b981','#3b82f6'];
+  const pieces = Array.from({length: count}, () => ({
+    x: rand(0, w),
+    y: rand(-50, 0),
+    r: rand(6, 14),
+    d: rand(2, 6),
+    color: colors[rand(0, colors.length-1)],
+    tilt: rand(-10, 10),
+    tiltSpeed: (Math.random() * 0.1) + 0.05,
+    angle: 0,
+  }));
+
+  let frame = 0;
+  const maxFrames = 120;
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    pieces.forEach(p => {
+      p.y += p.d;
+      p.tilt += p.tiltSpeed;
+      p.angle += 0.05;
+      ctx.beginPath();
+      ctx.lineWidth = p.r / 2;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 4, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
+      ctx.stroke();
+    });
+    frame++;
+    if (frame < maxFrames) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, w, h);
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ================================================================
+   INIT
+================================================================ */
+loadResults();
+loadPlayerName();
+renderStudy();
+initFlash();
+initType();
+
+/* ================================================================
+   SERVICE WORKER REGISTRATION (PWA / offline support)
+================================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(() => { /* SW not supported in this context – no-op */ });
+  });
+}
+</script>
+</body>
+</html>
