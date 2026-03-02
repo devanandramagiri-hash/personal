@@ -1,0 +1,5 @@
+node_modules/
+habitflow.db
+habitflow.db-shm
+habitflow.db-wal
+.env

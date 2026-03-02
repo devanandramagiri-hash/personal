@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HabitFlow">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>HabitFlow</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #818cf8;
+      --secondary: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-2: #64748b;
+      --text-3: #94a3b8;
+      --border: #e2e8f0;
+      --nav-h: 70px;
+      --radius: 16px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html { height:100%; font-size:16px; }
+    body {
+      height:100%; min-height:100%;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      background:var(--bg); color:var(--text);
+      overflow:hidden; overscroll-behavior:none;
+    }
+    #app {
+      display:flex; flex-direction:column; height:100%;
+      max-width:430px; margin:0 auto; position:relative;
+    }
+
+    /* ── HEADER ── */
+    .hdr {
+      background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+      color:#fff; padding:16px 18px;
+      padding-top:calc(env(safe-area-inset-top) + 12px);
+      display:flex; align-items:center; justify-content:space-between;
+      z-index:20; flex-shrink:0;
+    }
+    .hdr h1 { font-size:19px; font-weight:800; letter-spacing:-0.4px; }
+    .hdr-btn {
+      background:rgba(255,255,255,.18); border:none; color:#fff;
+      width:36px; height:36px; border-radius:10px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; font-size:17px;
+      transition:background .15s;
+    }
+    .hdr-btn:active { background:rgba(255,255,255,.3); }
+
+    /* ── CONTENT ── */
+    .content {
+      flex:1; overflow-y:auto; overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;
+      padding:14px 14px calc(var(--nav-h) + 80px);
+    }
+
+    /* ── BOTTOM NAV ── */
+    .nav {
+      position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+      width:100%; max-width:430px;
+      height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom:env(safe-area-inset-bottom);
+      background:var(--card); border-top:1px solid var(--border);
+      display:flex; align-items:center; z-index:100;
+      box-shadow:0 -4px 24px rgba(0,0,0,.08);
+    }
+    .nav-btn {
+      flex:1; display:flex; flex-direction:column; align-items:center;
+      gap:3px; padding:10px 0; background:none; border:none;
+      color:var(--text-3); cursor:pointer; transition:color .15s;
+    }
+    .nav-btn.on { color:var(--primary); }
+    .nav-btn .ico { font-size:22px; line-height:1; }
+    .nav-btn .lbl { font-size:10px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
+
+    /* ── FAB ── */
+    .fab {
+      position:fixed; bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); right:16px;
+      width:54px; height:54px; background:var(--primary); color:#fff;
+      border-radius:18px; border:none; font-size:26px; cursor:pointer;
+      box-shadow:0 4px 20px rgba(99,102,241,.45);
+      display:flex; align-items:center; justify-content:center; z-index:50;
+      transition:transform .15s, box-shadow .15s;
+    }
+    .fab:active { transform:scale(.9); box-shadow:0 2px 10px rgba(99,102,241,.4); }
+
+    /* ── PAGES ── */
+    .page { display:none; }
+    .page.on { display:block; }
+
+    /* ── CARDS ── */
+    .card {
+      background:var(--card); border-radius:var(--radius);
+      padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+    }
+    .card-lbl {
+      font-size:11px; font-weight:700; color:var(--text-2);
+      text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px;
+    }
+
+    /* ── GREETING BANNER ── */
+    .banner {
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      border-radius:var(--radius); padding:18px; margin-bottom:12px;
+      color:#fff; position:relative; overflow:hidden;
+    }
+    .banner::after {
+      content:''; position:absolute; right:-24px; top:-24px;
+      width:110px; height:110px; background:rgba(255,255,255,.12); border-radius:50%;
+    }
+    .banner::before {
+      content:''; position:absolute; right:40px; bottom:-30px;
+      width:80px; height:80px; background:rgba(255,255,255,.08); border-radius:50%;
+    }
+    .banner-name { font-size:20px; font-weight:800; margin-bottom:3px; }
+    .banner-date { font-size:13px; opacity:.85; }
+    .banner-sub  { font-size:13px; opacity:.9; margin-top:10px; }
+
+    /* ── PROGRESS RING ── */
+    .ring-wrap { display:flex; align-items:center; gap:18px; }
+    .ring-svg { flex-shrink:0; width:110px; height:110px; position:relative; }
+    .ring-svg svg { transform:rotate(-90deg); }
+    .ring-txt {
+      position:absolute; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+    }
+    .ring-pct { font-size:26px; font-weight:900; color:var(--primary); line-height:1; }
+    .ring-done { font-size:11px; color:var(--text-2); font-weight:600; }
+    .ring-stats { display:flex; flex-direction:column; gap:10px; }
+    .ring-stat-val { font-size:22px; font-weight:900; color:var(--text); }
+    .ring-stat-lbl { font-size:11px; color:var(--text-2); }
+
+    /* ── WEEK GRID ── */
+    .week { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .week-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .week-col-lbl { font-size:9px; font-weight:700; color:var(--text-3); text-transform:uppercase; }
+    .week-dot {
+      width:100%; aspect-ratio:1; border-radius:7px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:700; color:var(--text-2);
+    }
+
+    /* ── HABIT ITEMS ── */
+    .habit-row {
+      background:var(--card); border-radius:12px; padding:12px;
+      margin-bottom:8px; box-shadow:var(--shadow);
+      display:flex; align-items:center; gap:11px;
+      transition:transform .1s;
+    }
+    .habit-row:active { transform:scale(.98); }
+    .habit-ico {
+      width:44px; height:44px; border-radius:12px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:22px;
+    }
+    .habit-meta { flex:1; min-width:0; }
+    .habit-name {
+      font-size:15px; font-weight:700; color:var(--text);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .habit-name.done { text-decoration:line-through; color:var(--text-3); }
+    .habit-sub { font-size:12px; color:var(--text-2); margin-top:2px; }
+    .habit-time {
+      display:inline-flex; align-items:center; gap:3px;
+      background:#eef2ff; color:var(--primary);
+      padding:2px 7px; border-radius:20px;
+      font-size:10px; font-weight:700; margin-top:3px;
+    }
+    .check-btn {
+      width:30px; height:30px; border-radius:50%; border:2px solid var(--border);
+      background:none; cursor:pointer; display:flex; align-items:center;
+      justify-content:center; font-size:15px; flex-shrink:0;
+      transition:all .2s;
+    }
+    .check-btn.on { background:var(--success); border-color:var(--success); color:#fff; }
+
+    /* ── HABITS PAGE EXPANDED ── */
+    .habit-card {
+      background:var(--card); border-radius:var(--radius); padding:14px;
+      margin-bottom:10px; box-shadow:var(--shadow);
+    }
+    .habit-card-top { display:flex; align-items:center; gap:11px; }
+    .habit-actions { display:flex; gap:6px; margin-top:10px; }
+    .act-btn {
+      flex:1; padding:8px; border-radius:9px; border:none; cursor:pointer;
+      font-size:12px; font-weight:700; transition:opacity .15s;
+    }
+    .act-btn:active { opacity:.75; }
+    .act-edit  { background:#eef2ff; color:var(--primary); }
+    .act-del   { background:#fef2f2; color:var(--danger); }
+    .act-tg    { background:#e8f4fd; color:#0088cc; }
+
+    /* ── PROGRESS BAR ── */
+    .pbar-wrap {
+      background:var(--border); border-radius:8px; height:8px; overflow:hidden;
+    }
+    .pbar {
+      background:linear-gradient(90deg,var(--primary),var(--secondary));
+      height:100%; border-radius:8px; transition:width .4s ease;
+    }
+
+    /* ── SECTION HEADER ── */
+    .sec-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; }
+    .sec-title { font-size:16px; font-weight:800; }
+    .sec-link { font-size:13px; color:var(--primary); font-weight:700; background:none; border:none; cursor:pointer; }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align:center; padding:36px 16px; }
+    .empty-ico { font-size:48px; margin-bottom:12px; }
+    .empty-title { font-size:18px; font-weight:800; margin-bottom:6px; }
+    .empty-desc { font-size:14px; color:var(--text-2); line-height:1.5; }
+
+    /* ── FORM ── */
+    .form-grp { margin-bottom:15px; }
+    .form-lbl { display:block; font-size:12px; font-weight:700; color:var(--text-2); margin-bottom:5px; text-transform:uppercase; letter-spacing:.4px; }
+    .form-inp {
+      width:100%; padding:12px 13px; border:1.5px solid var(--border);
+      border-radius:10px; font-size:15px; color:var(--text); background:var(--card);
+      outline:none; font-family:inherit; transition:border-color .2s;
+    }
+    .form-inp:focus { border-color:var(--primary); }
+    select.form-inp { cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:36px; }
+
+    /* ── ICON / COLOR PICKERS ── */
+    .ico-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+    .ico-opt {
+      aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+      font-size:22px; border-radius:10px; border:2px solid var(--border);
+      cursor:pointer; transition:all .12s;
+    }
+    .ico-opt.on { border-color:var(--primary); background:#eef2ff; }
+    .col-grid { display:flex; gap:8px; flex-wrap:wrap; }
+    .col-opt {
+      width:30px; height:30px; border-radius:50%; cursor:pointer;
+      border:3px solid transparent; transition:all .12s;
+    }
+    .col-opt.on { border-color:var(--text); transform:scale(1.15); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      padding:13px 20px; border-radius:11px; font-size:15px; font-weight:700;
+      border:none; cursor:pointer; font-family:inherit; transition:all .15s; width:100%;
+    }
+    .btn:active { transform:scale(.97); }
+    .btn-pri { background:var(--primary); color:#fff; }
+    .btn-pri:active { background:var(--primary-dark); }
+    .btn-danger { background:#fef2f2; color:var(--danger); border:1.5px solid #fee2e2; }
+    .btn-tg { background:#e8f4fd; color:#0088cc; border:1.5px solid #bee3f8; }
+
+    /* ── MODAL SHEET ── */
+    .overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200;
+      display:flex; align-items:flex-end; opacity:0; pointer-events:none;
+      transition:opacity .3s;
+    }
+    .overlay.on { opacity:1; pointer-events:all; }
+    .sheet {
+      background:var(--bg); border-radius:24px 24px 0 0;
+      width:100%; max-width:430px; margin:0 auto;
+      padding:14px 16px calc(env(safe-area-inset-bottom) + 20px);
+      transform:translateY(100%); transition:transform .3s;
+      max-height:92vh; overflow-y:auto;
+    }
+    .overlay.on .sheet { transform:translateY(0); }
+    .sheet-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 14px; }
+    .sheet-title { font-size:18px; font-weight:800; text-align:center; margin-bottom:16px; }
+
+    /* ── SETTINGS ── */
+    .set-section { font-size:11px; font-weight:700; color:var(--text-2); text-transform:uppercase; letter-spacing:.5px; margin:16px 0 8px; }
+    .set-row {
+      background:var(--card); border-radius:12px; padding:13px 14px;
+      display:flex; align-items:center; gap:12px; margin-bottom:7px;
+      box-shadow:var(--shadow);
+    }
+    .set-ico { font-size:20px; width:32px; text-align:center; flex-shrink:0; }
+    .set-info { flex:1; }
+    .set-name { font-size:15px; font-weight:700; }
+    .set-desc { font-size:12px; color:var(--text-2); margin-top:1px; }
+
+    /* ── TOGGLE ── */
+    .toggle {
+      width:44px; height:26px; background:var(--border); border-radius:13px;
+      position:relative; cursor:pointer; transition:background .2s; flex-shrink:0;
+    }
+    .toggle.on { background:var(--success); }
+    .toggle::after {
+      content:''; position:absolute; width:22px; height:22px; background:#fff;
+      border-radius:50%; top:2px; left:2px; transition:left .2s;
+      box-shadow:0 1px 4px rgba(0,0,0,.25);
+    }
+    .toggle.on::after { left:20px; }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px;
+      padding:14px; margin-bottom:14px;
+    }
+    .info-box-title { font-size:13px; font-weight:800; color:#15803d; margin-bottom:8px; }
+    .info-step { display:flex; gap:8px; margin-bottom:6px; font-size:13px; color:#166534; }
+    .step-n {
+      background:#16a34a; color:#fff; width:18px; height:18px; border-radius:50%;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:800; flex-shrink:0; margin-top:1px;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position:fixed; top:calc(env(safe-area-inset-top) + 64px); left:50%;
+      transform:translateX(-50%) translateY(-16px);
+      background:#1e293b; color:#fff; padding:9px 18px; border-radius:24px;
+      font-size:14px; font-weight:600; z-index:999; opacity:0;
+      transition:all .25s; white-space:nowrap; pointer-events:none;
+    }
+    .toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* ── HISTORY CALENDAR ── */
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+    .cal-cell { aspect-ratio:1; border-radius:4px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { display:none; }
+
+    /* ── AUTH SCREEN ── */
+    .auth-screen {
+      position:fixed; inset:0; z-index:500;
+      background:linear-gradient(135deg,#6366f1 0%,#ec4899 100%);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:20px; padding-top:calc(env(safe-area-inset-top) + 20px);
+    }
+    .auth-logo { text-align:center; margin-bottom:26px; }
+    .auth-logo-ico  { font-size:50px; line-height:1; }
+    .auth-logo-name { font-size:26px; font-weight:900; color:#fff; margin-top:8px; }
+    .auth-logo-sub  { font-size:13px; color:rgba(255,255,255,.75); margin-top:3px; }
+    .auth-card {
+      background:#fff; border-radius:22px; padding:22px;
+      width:100%; max-width:390px; box-shadow:0 20px 60px rgba(0,0,0,.25);
+    }
+    .auth-tabs {
+      display:flex; background:#f1f5f9; border-radius:10px; padding:3px; margin-bottom:18px;
+    }
+    .auth-tab {
+      flex:1; padding:9px; border-radius:8px; border:none; cursor:pointer;
+      font-size:14px; font-weight:700; background:transparent; color:var(--text-2);
+      transition:all .15s; font-family:inherit;
+    }
+    .auth-tab.on { background:#fff; color:var(--primary); box-shadow:var(--shadow); }
+    .auth-err {
+      color:#ef4444; font-size:13px; font-weight:600;
+      margin-bottom:12px; text-align:center; display:none; padding:8px;
+      background:#fef2f2; border-radius:8px;
+    }
+    .btn-loading { opacity:.65; pointer-events:none; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hdr" id="hdr">
+    <h1 id="hdr-title">HabitFlow 🎯</h1>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="hdr-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
+      <button class="hdr-btn" onclick="logout()" title="Logout">🚪</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page on" id="pg-dashboard">
+      <div class="banner" id="banner">
+        <div class="banner-name" id="b-name">Good morning! 👋</div>
+        <div class="banner-date" id="b-date"></div>
+        <div class="banner-sub"  id="b-sub"></div>
+      </div>
+
+      <!-- Progress ring -->
+      <div class="card">
+        <div class="card-lbl">Today's Progress</div>
+        <div class="ring-wrap">
+          <div class="ring-svg" style="position:relative;">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+              <circle id="ring-arc" cx="55" cy="55" r="46" fill="none" stroke="#6366f1" stroke-width="10"
+                stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round"
+                style="transition:stroke-dashoffset .5s ease;"/>
+            </svg>
+            <div class="ring-txt">
+              <span class="ring-pct" id="r-pct">0%</span>
+              <span class="ring-done">done</span>
+            </div>
+          </div>
+          <div class="ring-stats">
+            <div><div class="ring-stat-val" id="r-done">0</div><div class="ring-stat-lbl">Completed</div></div>
+            <div><div class="ring-stat-val" id="r-left">0</div><div class="ring-stat-lbl">Remaining</div></div>
+            <div><div class="ring-stat-val" id="r-streak">🔥 0</div><div class="ring-stat-lbl">Best Streak</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Week grid -->
+      <div class="card">
+        <div class="card-lbl">This Week</div>
+        <div class="week" id="week-grid"></div>
+      </div>
+
+      <!-- Today preview -->
+      <div class="sec-hdr">
+        <span class="sec-title">Today's Habits</span>
+        <button class="sec-link" onclick="switchTab('today')">See all →</button>
+      </div>
+      <div id="dash-list"></div>
+    </div>
+
+    <!-- ═══ TODAY ═══ -->
+    <div class="page" id="pg-today">
+      <div style="margin-bottom:12px;">
+        <div style="font-size:22px;font-weight:900;margin-bottom:3px;">Today ✅</div>
+        <div style="font-size:13px;color:var(--text-2);" id="today-date"></div>
+      </div>
+      <div class="card" style="padding:13px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;">Progress</span>
+          <span style="font-size:13px;font-weight:800;color:var(--primary);" id="today-count">0 / 0</span>
+        </div>
+        <div class="pbar-wrap"><div class="pbar" id="today-bar" style="width:0%"></div></div>
+      </div>
+      <div id="today-list"></div>
+    </div>
+
+    <!-- ═══ HABITS ═══ -->
+    <div class="page" id="pg-habits">
+      <div style="margin-bottom:12px;">
+        <div style="font-size:22px;font-weight:900;margin-bottom:3px;">My Habits 🎯</div>
+        <div style="font-size:13px;color:var(--text-2);" id="habits-sub">0 habits tracked</div>
+      </div>
+      <div id="habits-list"></div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="page" id="pg-settings">
+      <div style="margin-bottom:6px;">
+        <div style="font-size:22px;font-weight:900;margin-bottom:3px;">Settings ⚙️</div>
+        <div style="font-size:13px;color:var(--text-2);">Configure your habit tracker</div>
+      </div>
+
+      <div class="set-section">Profile</div>
+      <div class="card">
+        <div class="form-grp" style="margin-bottom:0;">
+          <label class="form-lbl">Your Name</label>
+          <input class="form-inp" id="s-name" type="text" placeholder="e.g. Alex" oninput="saveSetting('name',this.value)">
+        </div>
+      </div>
+
+      <div class="set-section">✈️ Telegram Alerts</div>
+      <div class="info-box">
+        <div class="info-box-title">🔧 Setup Telegram Bot (Free &amp; Official)</div>
+        <div class="info-step"><span class="step-n">1</span><span>Open Telegram and search for <strong>@BotFather</strong></span></div>
+        <div class="info-step"><span class="step-n">2</span><span>Send <strong>/newbot</strong>, follow the prompts, and copy your <strong>Bot Token</strong></span></div>
+        <div class="info-step"><span class="step-n">3</span><span>Start a chat with your new bot — send it any message (e.g. <em>Hello</em>)</span></div>
+        <div class="info-step"><span class="step-n">4</span><span>Visit <strong>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</strong> in your browser to find your <strong>Chat ID</strong> (number inside <em>"id":</em>)</span></div>
+        <div class="info-step"><span class="step-n">5</span><span>Paste both values below and tap Test</span></div>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <div class="form-grp">
+          <label class="form-lbl">Bot Token</label>
+          <input class="form-inp" id="s-token" type="text" placeholder="123456789:ABCdef..." oninput="saveSetting('token',this.value)">
+        </div>
+        <div class="form-grp" style="margin-bottom:12px;">
+          <label class="form-lbl">Your Chat ID</label>
+          <input class="form-inp" id="s-chatid" type="text" placeholder="e.g. 987654321" oninput="saveSetting('chatid',this.value)">
+        </div>
+        <button class="btn btn-tg" onclick="testTG()">✈️ Send Test Telegram Message</button>
+      </div>
+
+      <div class="set-section">⏰ Daily Reminders</div>
+      <div class="card" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;">Morning Digest</div>
+            <div style="font-size:12px;color:var(--text-2);">Telegram list of today's habits</div>
+          </div>
+          <div class="toggle" id="t-morning" onclick="toggleSetting('morning')"></div>
+        </div>
+        <div class="form-grp" style="margin-bottom:0;">
+          <label class="form-lbl">Send at</label>
+          <input class="form-inp" id="s-morning-time" type="time" value="08:00" oninput="saveSetting('morningTime',this.value)">
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;">Evening Summary</div>
+            <div style="font-size:12px;color:var(--text-2);">Telegram recap of the day's progress</div>
+          </div>
+          <div class="toggle" id="t-evening" onclick="toggleSetting('evening')"></div>
+        </div>
+        <div class="form-grp" style="margin-bottom:0;">
+          <label class="form-lbl">Send at</label>
+          <input class="form-inp" id="s-evening-time" type="time" value="21:00" oninput="saveSetting('eveningTime',this.value)">
+        </div>
+      </div>
+
+      <div class="set-section">App</div>
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:36px;margin-bottom:8px;">🎯</div>
+        <div style="font-size:18px;font-weight:900;">HabitFlow</div>
+        <div style="font-size:13px;color:var(--text-2);margin-top:4px;">Personal habit tracker · v1.0</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px;">Data stored locally on your device</div>
+      </div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-danger" onclick="clearData()">🗑️ Clear All Data</button>
+      </div>
+      <div style="height:40px;"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nav-btn on" id="nb-dashboard" onclick="switchTab('dashboard')">
+      <span class="ico">📊</span><span class="lbl">Dashboard</span>
+    </button>
+    <button class="nav-btn" id="nb-today" onclick="switchTab('today')">
+      <span class="ico">✅</span><span class="lbl">Today</span>
+    </button>
+    <button class="nav-btn" id="nb-habits" onclick="switchTab('habits')">
+      <span class="ico">🎯</span><span class="lbl">Habits</span>
+    </button>
+    <button class="nav-btn" id="nb-settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span class="lbl">Settings</span>
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="openModal()">＋</button>
+
+  <!-- AUTH SCREEN (shown when logged out) -->
+  <div id="auth-screen" class="auth-screen" style="display:none;">
+    <div class="auth-logo">
+      <div class="auth-logo-ico">🎯</div>
+      <div class="auth-logo-name">HabitFlow</div>
+      <div class="auth-logo-sub">Your personal habit tracker</div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab"    id="tab-reg"   onclick="switchAuthTab('reg')">Register</button>
+      </div>
+
+      <!-- Login form -->
+      <div id="form-login">
+        <div class="form-grp">
+          <label class="form-lbl">Username</label>
+          <input class="form-inp" id="a-user" type="text" placeholder="Enter username"
+            autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-grp" style="margin-bottom:14px;">
+          <label class="form-lbl">Password</label>
+          <input class="form-inp" id="a-pass" type="password" placeholder="Enter password"
+            autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="auth-err" id="login-err"></div>
+        <button class="btn btn-pri" id="login-btn" onclick="doLogin()">🚀 Login</button>
+      </div>
+
+      <!-- Register form -->
+      <div id="form-reg" style="display:none;">
+        <div class="form-grp">
+          <label class="form-lbl">Your Name</label>
+          <input class="form-inp" id="a-reg-name" type="text" placeholder="e.g. Alex" autocomplete="name">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Username</label>
+          <input class="form-inp" id="a-reg-user" type="text" placeholder="Choose a username (3–30 chars)"
+            autocomplete="username">
+        </div>
+        <div class="form-grp" style="margin-bottom:14px;">
+          <label class="form-lbl">Password</label>
+          <input class="form-inp" id="a-reg-pass" type="password" placeholder="At least 6 characters"
+            autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="auth-err" id="reg-err"></div>
+        <button class="btn btn-pri" id="reg-btn" onclick="doRegister()">✨ Create Account</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ADD / EDIT HABIT MODAL -->
+<div class="overlay" id="modal" onclick="closeModalOut(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="modal-title">Add New Habit</div>
+
+    <div class="form-grp">
+      <label class="form-lbl">Habit Name *</label>
+      <input class="form-inp" id="h-name" type="text" placeholder="e.g. Morning Run" maxlength="50">
+    </div>
+
+    <div class="form-grp">
+      <label class="form-lbl">Choose Icon</label>
+      <div class="ico-grid" id="ico-grid"></div>
+    </div>
+
+    <div class="form-grp">
+      <label class="form-lbl">Choose Color</label>
+      <div class="col-grid" id="col-grid"></div>
+    </div>
+
+    <div class="form-grp">
+      <label class="form-lbl">Category</label>
+      <select class="form-inp" id="h-cat">
+        <option value="health">💪 Health &amp; Fitness</option>
+        <option value="mind">🧠 Mind &amp; Learning</option>
+        <option value="lifestyle">🌟 Lifestyle</option>
+        <option value="work">💼 Work &amp; Productivity</option>
+        <option value="social">👥 Social</option>
+        <option value="other">✨ Other</option>
+      </select>
+    </div>
+
+    <div class="form-grp">
+      <label class="form-lbl">Daily Reminder Time (optional)</label>
+      <input class="form-inp" id="h-time" type="time">
+    </div>
+
+    <div class="form-grp" style="margin-bottom:18px;">
+      <label class="form-lbl">Frequency</label>
+      <select class="form-inp" id="h-freq">
+        <option value="7">Every day</option>
+        <option value="5">Weekdays (5×/week)</option>
+        <option value="3">3× per week</option>
+        <option value="1">Once a week</option>
+      </select>
+    </div>
+
+    <button class="btn btn-pri" onclick="saveHabit()">💾 Save Habit</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  CONSTANTS & STATE
+// ════════════════════════════════════════
+const ICONS = ['🏃','🧘','💪','🚴','🏊','🤸','🥗','💧','😴','📖','✏️','🎨',
+               '🎵','🧠','💻','📝','🌱','🧹','🐕','💊','🙏','☕','🍎','🛁',
+               '🚶','🏋️','📚','💰','❤️','🌞','⭐','🎯'];
+const COLORS = ['#6366f1','#ec4899','#10b981','#f59e0b','#ef4444',
+                '#3b82f6','#8b5cf6','#14b8a6','#f97316','#64748b'];
+
+let S = {
+  habits: [],
+  done: {},
+  cfg: {
+    name: '', token: '', chatid: '',
+    morning: false, morningTime: '08:00',
+    evening: false, eveningTime: '21:00'
+  }
+};
+
+let curTab           = 'dashboard';
+let editId           = null;
+let selIcon          = '🏃';
+let selColor         = COLORS[0];
+let checkTimer       = null;
+let settingsSaveTimer= null;
+
+// ════════════════════════════════════════
+//  API HELPER
+// ════════════════════════════════════════
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: {
+      'Content-Type':  'application/json',
+      'Authorization': 'Bearer ' + (localStorage.getItem('hf_token') || '')
+    }
+  };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  try {
+    const res = await fetch(path, opts);
+    if (res.status === 401) { showAuthScreen(); return null; }
+    return await res.json();
+  } catch {
+    showToast('⚠️ Connection error');
+    return null;
+  }
+}
+
+// ════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════
+function showAuthScreen() {
+  localStorage.removeItem('hf_token');
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+function hideAuthScreen() {
+  document.getElementById('auth-screen').style.display = 'none';
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('on', tab === 'login');
+  document.getElementById('tab-reg').classList.toggle('on',   tab === 'reg');
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-reg').style.display   = tab === 'reg'   ? 'block' : 'none';
+  document.getElementById('login-err').style.display  = 'none';
+  document.getElementById('reg-err').style.display    = 'none';
+}
+
+async function doLogin() {
+  const username = document.getElementById('a-user').value.trim();
+  const password = document.getElementById('a-pass').value;
+  const errEl    = document.getElementById('login-err');
+  const btn      = document.getElementById('login-btn');
+
+  errEl.style.display = 'none';
+  if (!username || !password) {
+    errEl.textContent = 'Please enter username and password';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.textContent = '⏳ Logging in...';
+  btn.classList.add('btn-loading');
+
+  try {
+    const res  = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Login failed';
+      errEl.style.display = 'block';
+    } else {
+      localStorage.setItem('hf_token', data.token);
+      hideAuthScreen();
+      await loadAllData();
+      renderAll();
+      startScheduler();
+    }
+  } catch {
+    errEl.textContent = 'Cannot reach server';
+    errEl.style.display = 'block';
+  }
+
+  btn.textContent = '🚀 Login';
+  btn.classList.remove('btn-loading');
+}
+
+async function doRegister() {
+  const name     = document.getElementById('a-reg-name').value.trim();
+  const username = document.getElementById('a-reg-user').value.trim();
+  const password = document.getElementById('a-reg-pass').value;
+  const errEl    = document.getElementById('reg-err');
+  const btn      = document.getElementById('reg-btn');
+
+  errEl.style.display = 'none';
+  if (!username || !password) {
+    errEl.textContent = 'Username and password are required';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.textContent = '⏳ Creating...';
+  btn.classList.add('btn-loading');
+
+  try {
+    const res  = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password, name })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Registration failed';
+      errEl.style.display = 'block';
+    } else {
+      localStorage.setItem('hf_token', data.token);
+      hideAuthScreen();
+      await loadAllData();
+      renderAll();
+      startScheduler();
+      showToast('🎉 Welcome to HabitFlow, ' + (name || username) + '!');
+    }
+  } catch {
+    errEl.textContent = 'Cannot reach server';
+    errEl.style.display = 'block';
+  }
+
+  btn.textContent = '✨ Create Account';
+  btn.classList.remove('btn-loading');
+}
+
+function logout() {
+  if (!confirm('Log out of HabitFlow?')) return;
+  clearInterval(checkTimer);
+  localStorage.removeItem('hf_token');
+  S = {
+    habits: [],
+    done: {},
+    cfg: { name:'', token:'', chatid:'', morning:false, morningTime:'08:00', evening:false, eveningTime:'21:00' }
+  };
+  switchTab('dashboard');
+  showAuthScreen();
+}
+
+// ════════════════════════════════════════
+//  DATA LOADING
+// ════════════════════════════════════════
+async function loadAllData() {
+  const [rawHabits, done, cfg] = await Promise.all([
+    api('GET', '/api/habits'),
+    api('GET', '/api/completions'),
+    api('GET', '/api/settings')
+  ]);
+
+  if (rawHabits) {
+    S.habits = rawHabits.map(h => ({
+      id:      h.id,
+      name:    h.name,
+      icon:    h.icon,
+      color:   h.color,
+      cat:     h.cat,
+      time:    h.time_reminder,
+      freq:    h.freq,
+      created: h.created_at
+    }));
+  }
+  if (done) S.done = done;
+  if (cfg)  S.cfg  = cfg;
+}
+
+// ════════════════════════════════════════
+//  DATE HELPERS
+// ════════════════════════════════════════
+function today() {
+  const d = new Date();
+  return pad(d.getFullYear()) + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function fmtDate(str) {
+  const d = new Date(str + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+}
+
+function last7() {
+  const out = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const s = pad(d.getFullYear()) + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    out.push({ s, d });
+  }
+  return out;
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function nowHHMM() {
+  const n = new Date();
+  return pad(n.getHours()) + ':' + pad(n.getMinutes());
+}
+
+// ════════════════════════════════════════
+//  HABIT HELPERS
+// ════════════════════════════════════════
+function isDone(id, date) {
+  return !!(S.done[date] && S.done[date][id]);
+}
+
+async function toggle(id) {
+  const t    = today();
+  const was  = isDone(id, t);
+  const done = !was;
+  // Optimistic update
+  if (!S.done[t]) S.done[t] = {};
+  S.done[t][id] = done;
+  renderAll();
+  if (done) {
+    const h = S.habits.find(x => x.id === id);
+    if (h) showToast('✅ ' + h.name + ' completed!');
+  }
+  // Persist to server
+  await api('POST', '/api/completions/toggle', { habitId: id, date: t, done });
+}
+
+function streak(id) {
+  let s = 0;
+  const base = new Date();
+  // If not done today, start checking from yesterday
+  const startOffset = isDone(id, today()) ? 0 : 1;
+  for (let i = startOffset; i < 365; i++) {
+    const d = new Date(base); d.setDate(d.getDate() - i);
+    const ds = pad(d.getFullYear()) + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    if (!isDone(id, ds)) break;
+    s++;
+  }
+  return s;
+}
+
+function bestStreak() {
+  if (!S.habits.length) return 0;
+  return Math.max(...S.habits.map(h => streak(h.id)));
+}
+
+function todayStats() {
+  const t  = today();
+  const total   = S.habits.length;
+  const completed = S.habits.filter(h => isDone(h.id, t)).length;
+  const pct = total ? Math.round(completed / total * 100) : 0;
+  return { total, completed, pct };
+}
+
+// ════════════════════════════════════════
+//  RENDER HELPERS
+// ════════════════════════════════════════
+function habitRowHTML(h, showActions = false) {
+  const t    = today();
+  const done = isDone(h.id, t);
+  const s    = streak(h.id);
+  const total= Object.keys(S.done).filter(d => S.done[d][h.id]).length;
+
+  let actions = '';
+  if (showActions) {
+    actions = `
+      <div class="habit-actions">
+        <button class="act-btn act-edit" onclick="openEditModal('${h.id}')">✏️ Edit</button>
+        <button class="act-btn act-del"  onclick="deleteHabit('${h.id}')">🗑️ Delete</button>
+        <button class="act-btn act-tg"   onclick="sendHabitReminder('${h.id}')">✈️ TG Remind</button>
+      </div>`;
+  }
+
+  const wrap = showActions ? 'habit-card' : 'habit-row';
+  const top  = showActions ? 'habit-card-top' : '';
+
+  return `
+    <div class="${wrap}">
+      <div class="${top || 'habit-row-inner'}" style="${showActions?'':'display:contents;'}">
+        ${showActions ? '' : `<div class="habit-ico" style="background:${h.color}22;">${h.icon}</div>
+        <div class="habit-meta">
+          <div class="habit-name ${done?'done':''}">${h.name}</div>
+          <div class="habit-sub">${s > 0 ? '🔥 ' + s + ' day streak' : h.category} ${showActions ? '· ' + total + ' days total' : ''}</div>
+          ${h.time ? '<span class="habit-time">⏰ ' + h.time + '</span>' : ''}
+        </div>
+        <button class="check-btn ${done?'on':''}" onclick="toggle('${h.id}')">${done?'✓':''}</button>`}
+        ${showActions ? `
+          <div class="habit-ico" style="background:${h.color}22;">${h.icon}</div>
+          <div class="habit-meta">
+            <div class="habit-name">${h.name}</div>
+            <div class="habit-sub">${s > 0 ? '🔥 ' + s + ' day streak' : 'No streak yet'} · ${total} total days</div>
+            ${h.time ? '<span class="habit-time">⏰ ' + h.time + '</span>' : ''}
+          </div>
+          <button class="check-btn ${done?'on':''}" onclick="toggle('${h.id}')">${done?'✓':''}</button>
+        ` : ''}
+      </div>
+      ${actions}
+    </div>`;
+}
+
+function renderList(el, habits, showActions = false) {
+  if (!habits.length) {
+    el.innerHTML = `
+      <div class="empty">
+        <div class="empty-ico">🎯</div>
+        <div class="empty-title">No habits yet</div>
+        <div class="empty-desc">Tap the <strong>＋</strong> button to add your first habit and start building great routines!</div>
+      </div>`;
+    return;
+  }
+  el.innerHTML = habits.map(h => habitRowHTML(h, showActions)).join('');
+}
+
+// ════════════════════════════════════════
+//  RENDER DASHBOARD
+// ════════════════════════════════════════
+function renderDashboard() {
+  const name  = S.cfg.name || 'there';
+  const t     = today();
+  const stats = todayStats();
+
+  // Banner
+  document.getElementById('b-name').textContent = greeting() + ', ' + name + '! 👋';
+  document.getElementById('b-date').textContent = fmtDate(t);
+  document.getElementById('b-sub').textContent  =
+    stats.total === 0 ? 'Add habits to get started!'
+    : stats.pct === 100 ? '🎉 All habits done today — amazing!'
+    : stats.completed + ' of ' + stats.total + ' habits completed';
+
+  // Ring
+  const circ = 289;
+  const off  = circ - (circ * stats.pct / 100);
+  document.getElementById('ring-arc').style.strokeDashoffset = off;
+  document.getElementById('r-pct').textContent    = stats.pct + '%';
+  document.getElementById('r-done').textContent   = stats.completed;
+  document.getElementById('r-left').textContent   = stats.total - stats.completed;
+  document.getElementById('r-streak').textContent = '🔥 ' + bestStreak();
+
+  // Week grid
+  renderWeek();
+
+  // Preview (first 4 habits)
+  renderList(document.getElementById('dash-list'), S.habits.slice(0, 4));
+}
+
+function renderWeek() {
+  const DAY_NAMES = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const days = last7();
+  const el   = document.getElementById('week-grid');
+  const t    = today();
+
+  el.innerHTML = days.map(({ s, d }) => {
+    const total     = S.habits.length;
+    const completed = S.habits.filter(h => isDone(h.id, s)).length;
+    const pct       = total ? completed / total : 0;
+    const isToday   = s === t;
+
+    let bg = '#f1f5f9';
+    if (total > 0) {
+      if (pct >= 1)    bg = '#10b981';
+      else if (pct >= .5) bg = '#86efac';
+      else if (pct > 0)   bg = '#d1fae5';
+    }
+
+    return `
+      <div class="week-col">
+        <div class="week-col-lbl">${DAY_NAMES[d.getDay()]}</div>
+        <div class="week-dot" style="background:${bg};${isToday ? 'outline:2px solid #6366f1;outline-offset:1px;' : ''}">
+          ${total > 0 ? completed : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  RENDER TODAY
+// ════════════════════════════════════════
+function renderToday() {
+  const t     = today();
+  const stats = todayStats();
+  document.getElementById('today-date').textContent  = fmtDate(t);
+  document.getElementById('today-count').textContent = stats.completed + ' / ' + stats.total;
+  document.getElementById('today-bar').style.width   = stats.pct + '%';
+  renderList(document.getElementById('today-list'), S.habits);
+}
+
+// ════════════════════════════════════════
+//  RENDER HABITS PAGE
+// ════════════════════════════════════════
+function renderHabits() {
+  const n = S.habits.length;
+  document.getElementById('habits-sub').textContent = n + ' habit' + (n !== 1 ? 's' : '') + ' tracked';
+  renderList(document.getElementById('habits-list'), S.habits, true);
+}
+
+// ════════════════════════════════════════
+//  RENDER ALL
+// ════════════════════════════════════════
+function renderAll() {
+  renderDashboard();
+  renderToday();
+  renderHabits();
+}
+
+// ════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════
+function loadSettings() {
+  document.getElementById('s-name').value         = S.cfg.name        || '';
+  document.getElementById('s-token').value        = S.cfg.token       || '';
+  document.getElementById('s-chatid').value       = S.cfg.chatid      || '';
+  document.getElementById('s-morning-time').value = S.cfg.morningTime || '08:00';
+  document.getElementById('s-evening-time').value = S.cfg.eveningTime || '21:00';
+  syncToggle('t-morning', S.cfg.morning);
+  syncToggle('t-evening', S.cfg.evening);
+}
+
+function saveSetting(key, val) {
+  S.cfg[key] = val;
+  // Debounce to avoid too many requests while typing
+  clearTimeout(settingsSaveTimer);
+  settingsSaveTimer = setTimeout(() => api('PUT', '/api/settings', S.cfg), 700);
+}
+
+function toggleSetting(key) {
+  S.cfg[key] = !S.cfg[key];
+  syncToggle('t-' + key, S.cfg[key]);
+  api('PUT', '/api/settings', S.cfg);
+}
+
+function syncToggle(id, on) {
+  document.getElementById(id).classList.toggle('on', !!on);
+}
+
+// ════════════════════════════════════════
+//  TELEGRAM BOT API
+// ════════════════════════════════════════
+function tgURL(msg) {
+  const token  = S.cfg.token  || '';
+  const chatid = S.cfg.chatid || '';
+  return 'https://api.telegram.org/bot' + token + '/sendMessage?chat_id=' + encodeURIComponent(chatid) + '&text=' + encodeURIComponent(msg);
+}
+
+function sendTG(msg) {
+  if (!S.cfg.token || !S.cfg.chatid) {
+    showToast('⚠️ Set Bot Token & Chat ID in Settings');
+    return;
+  }
+  // Image trick fires the GET request without CORS issues on iOS Safari
+  const img = new Image();
+  img.src = tgURL(msg) + '&_t=' + Date.now();
+  img.onload = img.onerror = () => {};
+  showToast('✈️ Telegram message sent!');
+}
+
+function testTG() {
+  const name = S.cfg.name || 'there';
+  sendTG('👋 Hello ' + name + '! HabitFlow is connected. Your Telegram reminders are active! 🎯');
+}
+
+function sendHabitReminder(id) {
+  const h = S.habits.find(x => x.id === id);
+  if (!h) return;
+  const name = S.cfg.name || 'there';
+  const s    = streak(id);
+  let msg = '⏰ Reminder, ' + name + '!\n\n' + h.icon + ' Time for: ' + h.name + '\n';
+  msg += s > 0 ? '\n🔥 You\'re on a ' + s + '-day streak — keep it going!' : '\n💪 Start your streak today!';
+  msg += '\n\nOpen HabitFlow to mark it done! ✅';
+  sendTG(msg);
+}
+
+function sendMorningDigest() {
+  const name = S.cfg.name || 'there';
+  const list = S.habits.map(h => '• ' + h.icon + ' ' + h.name).join('\n');
+  let msg = '☀️ Good morning, ' + name + '!\n\n📅 ' + fmtDate(today()) + '\n\n';
+  msg += "Today's habits:\n" + (list || 'No habits yet — add some in HabitFlow!');
+  msg += '\n\nYou\'ve got this! 💪';
+  sendTG(msg);
+}
+
+function sendEveningDigest() {
+  const name  = S.cfg.name || 'there';
+  const stats = todayStats();
+  const t     = today();
+  const done  = S.habits.filter(h => isDone(h.id, t));
+  const miss  = S.habits.filter(h => !isDone(h.id, t));
+
+  let msg = '🌙 Evening recap, ' + name + '!\n\n';
+  msg += '✅ ' + stats.completed + '/' + stats.total + ' habits (' + stats.pct + '%)\n\n';
+  if (done.length) msg += 'Completed:\n' + done.map(h => '• ' + h.icon + ' ' + h.name).join('\n') + '\n\n';
+  if (miss.length) msg += 'Still pending:\n' + miss.map(h => '• ' + h.icon + ' ' + h.name).join('\n') + '\n\n';
+  msg += stats.pct === 100 ? '🎉 Perfect day! Incredible work!'
+       : stats.pct >= 50   ? '👏 Solid progress! Keep the momentum tomorrow!'
+       :                     '💪 Every step counts. Fresh start tomorrow!';
+  sendTG(msg);
+}
+
+// ════════════════════════════════════════
+//  REMINDER SCHEDULER
+// ════════════════════════════════════════
+function startScheduler() {
+  if (checkTimer) clearInterval(checkTimer);
+  checkTimer = setInterval(checkSchedule, 60000);
+}
+
+function checkSchedule() {
+  const hhmm = nowHHMM();
+  const t    = today();
+
+  // Morning digest
+  if (S.cfg.morning && hhmm === S.cfg.morningTime) {
+    const key = 'lm_' + t;
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, '1');
+      sendMorningDigest();
+    }
+  }
+
+  // Evening digest
+  if (S.cfg.evening && hhmm === S.cfg.eveningTime) {
+    const key = 'le_' + t;
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, '1');
+      sendEveningDigest();
+    }
+  }
+
+  // Per-habit reminders
+  S.habits.forEach(h => {
+    if (h.time && hhmm === h.time && !isDone(h.id, t)) {
+      const key = 'lr_' + h.id + '_' + t;
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, '1');
+        sendHabitReminder(h.id);
+        pushNotify(h);
+      }
+    }
+  });
+}
+
+function pushNotify(h) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const s = streak(h.id);
+  new Notification('Time for: ' + h.name + ' ' + h.icon, {
+    body: s > 0 ? '🔥 ' + s + '-day streak! Don\'t break it!' : '💪 Build your streak today!',
+    icon: 'icon.svg', tag: 'habit-' + h.id
+  });
+}
+
+// ════════════════════════════════════════
+//  HABIT CRUD
+// ════════════════════════════════════════
+function openModal() {
+  editId     = null;
+  selIcon    = '🏃';
+  selColor   = COLORS[0];
+  document.getElementById('modal-title').textContent = 'Add New Habit';
+  document.getElementById('h-name').value = '';
+  document.getElementById('h-cat').value  = 'health';
+  document.getElementById('h-time').value = '';
+  document.getElementById('h-freq').value = '7';
+  buildIconGrid();
+  buildColorGrid();
+  document.getElementById('modal').classList.add('on');
+  setTimeout(() => document.getElementById('h-name').focus(), 350);
+}
+
+function openEditModal(id) {
+  const h = S.habits.find(x => x.id === id);
+  if (!h) return;
+  editId   = id;
+  selIcon  = h.icon;
+  selColor = h.color;
+  document.getElementById('modal-title').textContent = 'Edit Habit';
+  document.getElementById('h-name').value = h.name;
+  document.getElementById('h-cat').value  = h.cat || 'other';
+  document.getElementById('h-time').value = h.time || '';
+  document.getElementById('h-freq').value = h.freq || '7';
+  buildIconGrid();
+  buildColorGrid();
+  document.getElementById('modal').classList.add('on');
+}
+
+function closeModalOut(e) {
+  if (e.target === document.getElementById('modal'))
+    document.getElementById('modal').classList.remove('on');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('on');
+}
+
+async function saveHabit() {
+  const name = document.getElementById('h-name').value.trim();
+  if (!name) { showToast('⚠️ Please enter a habit name'); return; }
+
+  const habitData = {
+    id:    editId || String(Date.now()),
+    name,
+    icon:  selIcon,
+    color: selColor,
+    cat:   document.getElementById('h-cat').value,
+    time:  document.getElementById('h-time').value || null,
+    freq:  document.getElementById('h-freq').value
+  };
+
+  // Optimistic update
+  if (editId) {
+    const idx = S.habits.findIndex(x => x.id === editId);
+    if (idx !== -1) S.habits[idx] = { ...S.habits[idx], ...habitData };
+    showToast('✏️ Habit updated!');
+  } else {
+    S.habits.push({ ...habitData, created: new Date().toISOString() });
+    showToast('🎉 Habit added!');
+  }
+
+  document.getElementById('modal').classList.remove('on');
+  renderAll();
+
+  // Persist to server
+  if (editId) {
+    await api('PUT', '/api/habits/' + editId, habitData);
+  } else {
+    await api('POST', '/api/habits', habitData);
+  }
+}
+
+async function deleteHabit(id) {
+  if (!confirm('Delete this habit and all its history?')) return;
+  // Optimistic update
+  S.habits = S.habits.filter(x => x.id !== id);
+  Object.keys(S.done).forEach(d => { delete S.done[d][id]; });
+  renderAll();
+  showToast('🗑️ Habit deleted');
+  // Persist to server
+  await api('DELETE', '/api/habits/' + id);
+}
+
+// ════════════════════════════════════════
+//  ICON / COLOR GRIDS
+// ════════════════════════════════════════
+function buildIconGrid() {
+  document.getElementById('ico-grid').innerHTML = ICONS.map(ic => `
+    <div class="ico-opt ${ic === selIcon ? 'on' : ''}" onclick="pickIcon('${ic}',this)">${ic}</div>
+  `).join('');
+}
+
+function buildColorGrid() {
+  document.getElementById('col-grid').innerHTML = COLORS.map(c => `
+    <div class="col-opt ${c === selColor ? 'on' : ''}" style="background:${c};" onclick="pickColor('${c}',this)"></div>
+  `).join('');
+}
+
+function pickIcon(ic, el) {
+  selIcon = ic;
+  document.querySelectorAll('.ico-opt').forEach(e => e.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function pickColor(c, el) {
+  selColor = c;
+  document.querySelectorAll('.col-opt').forEach(e => e.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════
+function switchTab(tab) {
+  curTab = tab;
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('pg-' + tab).classList.add('on');
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('nb-' + tab).classList.add('on');
+
+  const titles = {
+    dashboard: 'HabitFlow 🎯',
+    today:     "Today's Habits",
+    habits:    'My Habits',
+    settings:  'Settings'
+  };
+  document.getElementById('hdr-title').textContent = titles[tab] || 'HabitFlow';
+
+  // Hide FAB on settings
+  document.getElementById('fab').style.display = tab === 'settings' ? 'none' : 'flex';
+
+  if (tab === 'settings') loadSettings();
+
+  document.getElementById('content').scrollTop = 0;
+}
+
+// ════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════
+let _toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+// ════════════════════════════════════════
+//  CLEAR DATA
+// ════════════════════════════════════════
+async function clearData() {
+  if (!confirm('⚠️ This will permanently delete ALL habits and history. Continue?')) return;
+  // Delete all habits on server (completions cascade)
+  for (const h of S.habits) await api('DELETE', '/api/habits/' + h.id);
+  // Reset settings on server (keep name, clear tokens)
+  await api('PUT', '/api/settings', {
+    name: S.cfg.name, token: '', chatid: '',
+    morning: false, morningTime: '08:00',
+    evening: false, eveningTime: '21:00'
+  });
+  S.habits = [];
+  S.done   = {};
+  S.cfg    = { ...S.cfg, token:'', chatid:'', morning:false, morningTime:'08:00', evening:false, eveningTime:'21:00' };
+  renderAll();
+  loadSettings();
+  showToast('🗑️ All data cleared');
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+async function init() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  const token = localStorage.getItem('hf_token');
+  if (!token) {
+    showAuthScreen();
+    return;
+  }
+
+  await loadAllData();
+  renderAll();
+  startScheduler();
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS && !window.navigator.standalone) {
+    setTimeout(() => showToast('📲 Tip: Add to Home Screen for the best experience!'), 3000);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
