@@ -3,9 +3,11 @@ const Database = require('better-sqlite3');
 const bcrypt   = require('bcryptjs');
 const jwt      = require('jsonwebtoken');
 const path     = require('path');
+const fs       = require('fs');
 
 const app = express();
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'habitflow.db');
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db  = new Database(DB_PATH);
 
 const JWT_SECRET = process.env.JWT_SECRET || 'habitflow-secret-change-in-production';
