@@ -5,7 +5,8 @@ const jwt      = require('jsonwebtoken');
 const path     = require('path');
 
 const app = express();
-const db  = new Database(path.join(__dirname, 'habitflow.db'));
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'habitflow.db');
+const db  = new Database(DB_PATH);
 
 const JWT_SECRET = process.env.JWT_SECRET || 'habitflow-secret-change-in-production';
 const PORT       = process.env.PORT || 3000;
