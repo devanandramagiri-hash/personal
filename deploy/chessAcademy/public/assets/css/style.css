@@ -1,0 +1,952 @@
+/* =============================================
+   Chess Academy - Main Stylesheet
+   ============================================= */
+
+/* CSS Custom Properties */
+:root {
+    --chess-dark: #1a1a2e;
+    --chess-mid: #16213e;
+    --chess-accent: #0f3460;
+    --chess-gold: #e2b96f;
+    --chess-gold-hover: #d4a03d;
+    --chess-light-sq: #f0d9b5;
+    --chess-dark-sq: #b58863;
+    --sidebar-width: 260px;
+    --header-height: 60px;
+
+    /* Light mode */
+    --bg-primary: #f4f6f9;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #1a1a2e;
+    --text-secondary: #6c757d;
+    --text-muted: #adb5bd;
+    --border-color: #dee2e6;
+    --shadow: 0 2px 15px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+[data-theme="dark"] {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #1c2433;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    --border-color: #30363d;
+    --shadow: 0 2px 15px rgba(0,0,0,0.3);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.5);
+}
+
+/* =============================================
+   Reset & Base
+   ============================================= */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.2s ease;
+}
+
+/* =============================================
+   Auth Pages
+   ============================================= */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--chess-dark) 0%, var(--chess-accent) 50%, var(--chess-mid) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        repeating-conic-gradient(rgba(255,255,255,0.03) 0% 25%, transparent 0% 50%);
+    background-size: 60px 60px;
+}
+
+.auth-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 1;
+}
+
+[data-theme="dark"] .auth-card {
+    background: rgba(28, 36, 51, 0.95);
+    border: 1px solid var(--border-color);
+}
+
+.auth-logo {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.auth-logo .chess-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.auth-logo h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--chess-dark);
+    margin: 0;
+}
+
+[data-theme="dark"] .auth-logo h1 {
+    color: var(--chess-gold);
+}
+
+.auth-logo p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* =============================================
+   Admin Layout
+   ============================================= */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--chess-dark) 0%, var(--chess-mid) 100%);
+    color: #fff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sidebar-brand .brand-icon {
+    font-size: 1.8rem;
+}
+
+.sidebar-brand .brand-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--chess-gold);
+    line-height: 1.2;
+}
+
+.sidebar-brand .brand-sub {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+}
+
+.sidebar-nav {
+    padding: 1rem 0;
+    flex: 1;
+}
+
+.nav-section-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.4);
+    padding: 0.75rem 1.5rem 0.25rem;
+    font-weight: 600;
+}
+
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+    border-radius: 0;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.sidebar-nav .nav-link i {
+    width: 20px;
+    text-align: center;
+    font-size: 1rem;
+}
+
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link.active {
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+}
+
+.sidebar-nav .nav-link.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--chess-gold);
+    border-radius: 0 2px 2px 0;
+}
+
+.sidebar-nav .nav-link .badge {
+    margin-left: auto;
+    background: var(--chess-gold);
+    color: var(--chess-dark);
+    font-size: 0.65rem;
+    padding: 0.2em 0.5em;
+    border-radius: 20px;
+}
+
+.sidebar-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+}
+
+/* Main content */
+.main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    height: var(--header-height);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    box-shadow: var(--shadow);
+}
+
+.topbar-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.content-area {
+    padding: 1.5rem;
+    flex: 1;
+    background: var(--bg-primary);
+}
+
+/* =============================================
+   User Layout
+   ============================================= */
+.user-navbar {
+    background: linear-gradient(135deg, var(--chess-dark) 0%, var(--chess-accent) 100%);
+    padding: 0.75rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+}
+
+.user-navbar .navbar-brand {
+    color: var(--chess-gold);
+    font-weight: 700;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-navbar .nav-link {
+    color: rgba(255,255,255,0.8) !important;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.user-navbar .nav-link:hover,
+.user-navbar .nav-link.active {
+    color: #fff !important;
+    background: rgba(255,255,255,0.1);
+}
+
+.user-content {
+    padding: 2rem 0;
+    min-height: calc(100vh - 130px);
+}
+
+/* =============================================
+   Cards
+   ============================================= */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Clickable stat card link wrapper */
+.stat-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.stat-card-link .stat-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.stat-drill-hint {
+    position: absolute;
+    bottom: 0.6rem;
+    right: 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.03em;
+}
+
+.stat-card-link:hover .stat-drill-hint {
+    opacity: 1;
+}
+
+.stat-card-link:hover .stat-card {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+/* Stat cards */
+.stat-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    color: #fff;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.stat-card.bg-chess-1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+.stat-card.bg-chess-2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.stat-card.bg-chess-3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.stat-card.bg-chess-4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.stat-card.bg-chess-5 { background: linear-gradient(135deg, #fa709a, #fee140); }
+.stat-card.bg-chess-6 { background: linear-gradient(135deg, #30cfd0, #330867); }
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    flex-shrink: 0;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+/* =============================================
+   Tournament Cards
+   ============================================= */
+.tournament-card {
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tournament-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+.tournament-card .card-header-chess {
+    background: linear-gradient(135deg, var(--chess-dark), var(--chess-accent));
+    color: #fff;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.tournament-card .card-header-chess::after {
+    content: '♟';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 3rem;
+    opacity: 0.1;
+}
+
+.tournament-badge {
+    display: inline-block;
+    padding: 0.25em 0.75em;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-online { background: rgba(67, 233, 123, 0.2); color: #43e97b; }
+.badge-offline { background: rgba(250, 112, 154, 0.2); color: #fa709a; }
+
+/* =============================================
+   Tables
+   ============================================= */
+.table-chess {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-chess th {
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.875rem 1rem;
+    border-bottom: 2px solid var(--border-color);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table-chess td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.table-chess tr:last-child td {
+    border-bottom: none;
+}
+
+.table-chess tr:hover td {
+    background: var(--bg-primary);
+}
+
+/* =============================================
+   Badges / Status
+   ============================================= */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3em 0.75em;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-pending { background: rgba(255, 193, 7, 0.15); color: #ffc107; }
+.status-approved, .status-confirmed { background: rgba(40, 167, 69, 0.15); color: #28a745; }
+.status-rejected, .status-cancelled { background: rgba(220, 53, 69, 0.15); color: #dc3545; }
+
+/* =============================================
+   Forms
+   ============================================= */
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.375rem;
+}
+
+.form-control, .form-select {
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    background: var(--bg-secondary);
+    border-color: var(--chess-gold);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 3px rgba(226, 185, 111, 0.2);
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* =============================================
+   Buttons
+   ============================================= */
+.btn-chess {
+    background: linear-gradient(135deg, var(--chess-gold), var(--chess-gold-hover));
+    color: var(--chess-dark);
+    border: none;
+    padding: 0.625rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-chess:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(226, 185, 111, 0.4);
+    color: var(--chess-dark);
+}
+
+.btn-chess:active {
+    transform: translateY(0);
+}
+
+.btn-chess-outline {
+    background: transparent;
+    color: var(--chess-gold);
+    border: 1.5px solid var(--chess-gold);
+    padding: 0.625rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-chess-outline:hover {
+    background: var(--chess-gold);
+    color: var(--chess-dark);
+}
+
+/* =============================================
+   UPI Payment Modal
+   ============================================= */
+.upi-qr-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    border: 2px dashed var(--chess-gold);
+}
+
+.upi-qr-box #qrcode canvas,
+.upi-qr-box #qrcode img {
+    margin: 0 auto;
+    border-radius: 8px;
+    max-width: 200px;
+}
+
+.upi-amount {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--chess-dark);
+    margin: 1rem 0 0.5rem;
+}
+
+.upi-id {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-family: monospace;
+    background: var(--bg-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* =============================================
+   Alert / Flash messages
+   ============================================= */
+.flash-alert {
+    border-radius: 10px;
+    padding: 0.875rem 1.25rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+}
+
+/* =============================================
+   Page header
+   ============================================= */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+}
+
+/* =============================================
+   Chess Board Decoration
+   ============================================= */
+.chess-board-bg {
+    background-image: repeating-conic-gradient(
+        rgba(226,185,111,0.05) 0% 25%,
+        transparent 0% 50%
+    );
+    background-size: 40px 40px;
+}
+
+/* =============================================
+   Dark Mode Toggle
+   ============================================= */
+.theme-toggle {
+    width: 44px;
+    height: 24px;
+    background: var(--border-color);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    border: none;
+    transition: background 0.3s ease;
+    flex-shrink: 0;
+}
+
+.theme-toggle.active {
+    background: var(--chess-gold);
+}
+
+.theme-toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.theme-toggle.active::after {
+    transform: translateX(20px);
+}
+
+/* =============================================
+   Pagination
+   ============================================= */
+.pagination-chess {
+    display: flex;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    justify-content: center;
+}
+
+.pagination-chess a,
+.pagination-chess span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.pagination-chess a:hover {
+    background: var(--chess-gold);
+    color: var(--chess-dark);
+    border-color: var(--chess-gold);
+}
+
+.pagination-chess .active span {
+    background: var(--chess-gold);
+    color: var(--chess-dark);
+    border-color: var(--chess-gold);
+    font-weight: 700;
+}
+
+/* =============================================
+   Receipt / Print
+   ============================================= */
+@media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .receipt-card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+}
+
+.receipt-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.receipt-header {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px dashed #dee2e6;
+    margin-bottom: 1.5rem;
+}
+
+.receipt-logo {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.receipt-row:not(:last-child) {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.receipt-total {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--chess-dark);
+}
+
+/* =============================================
+   Chart containers
+   ============================================= */
+.chart-container {
+    position: relative;
+    padding: 0.5rem;
+}
+
+/* =============================================
+   Responsive
+   ============================================= */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .content-area {
+        padding: 1rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+
+/* =============================================
+   Utilities
+   ============================================= */
+.text-gold { color: var(--chess-gold) !important; }
+.bg-chess-dark { background-color: var(--chess-dark) !important; }
+.rounded-12 { border-radius: 12px; }
+.rounded-16 { border-radius: 16px; }
+.fw-600 { font-weight: 600; }
+.fw-700 { font-weight: 700; }
+.fs-sm { font-size: 0.875rem; }
+.fs-xs { font-size: 0.75rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.cursor-pointer { cursor: pointer; }
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+}
+
+.empty-state .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Loading spinner */
+.spinner-chess {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--chess-gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 2rem auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* File upload zone */
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    background: var(--bg-primary);
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+    border-color: var(--chess-gold);
+    background: rgba(226, 185, 111, 0.05);
+}
+
+.upload-zone .upload-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-muted);
+}
